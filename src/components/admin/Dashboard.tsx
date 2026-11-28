@@ -39,16 +39,16 @@ export default function AdminDashboard() {
       try {
         const [contactRes, quoteRes, tdRes, postsRes] = await Promise.all([
           fetcher(
-            '/api/collections/contact-messages?where[status][equals]=new&limit=0&depth=0',
+            '/api/contact-messages?where[status][equals]=new&limit=0&depth=0',
           ) as Promise<CountResult>,
           fetcher(
-            '/api/collections/quote-requests?where[status][equals]=new&limit=0&depth=0',
+            '/api/quote-requests?where[status][equals]=new&limit=0&depth=0',
           ) as Promise<CountResult>,
           fetcher(
-            '/api/collections/test-drive-bookings?where[status][equals]=new&limit=0&depth=0',
+            '/api/test-drive-bookings?where[status][equals]=new&limit=0&depth=0',
           ) as Promise<CountResult>,
           fetcher(
-            '/api/collections/blog-posts?sort=-updatedAt&limit=5&depth=0',
+            '/api/blog-posts?sort=-updatedAt&limit=5&depth=0',
           ) as Promise<{ docs: PostDoc[] }>,
         ])
         if (cancelled) return

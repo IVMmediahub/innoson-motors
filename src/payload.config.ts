@@ -27,8 +27,48 @@ import sharp from 'sharp'
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
+const trimTrailingSlash = (url: string) => url.replace(/\/+$/, '')
+
+const isLocalhostURL = (url: string) =>
+  /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(url)
+
+const configuredServerURL = process.env.NEXT_PUBLIC_SERVER_URL?.trim()
+const vercelProductionURL = process.env.VERCEL_PROJECT_PRODUCTION_URL
+const vercelDeploymentURL = process.env.VERCEL_URL
+
+// `NEXT_PUBLIC_SERVER_URL` is often left pointing at localhost in Vercel envs.
+// Prefer the deployment's own origin there so admin links and CSRF checks work.
+const serverURL = trimTrailingSlash(
+  configuredServerURL && !(process.env.VERCEL && isLocalhostURL(configuredServerURL))
+    ? configuredServerURL
+    : vercelProductionURL
+      ? `https://${vercelProductionURL}`
+      : vercelDeploymentURL
+        ? `https://${vercelDeploymentURL}`
+        : configuredServerURL || 'http://localhost:3000',
+)
+
+// Payload only accepts cookie auth when the browser's Origin is allowlisted.
+// Without the deployed origin here, the admin UI silently loses its session
+// (login appears to succeed, then every admin request is treated as anonymous).
+const csrf = Array.from(
+  new Set(
+    [
+      serverURL,
+      configuredServerURL,
+      vercelProductionURL && `https://${vercelProductionURL}`,
+      vercelDeploymentURL && `https://${vercelDeploymentURL}`,
+      ...(process.env.PAYLOAD_CSRF_ORIGINS?.split(',') ?? []),
+    ]
+      .map((origin) => origin?.trim())
+      .filter((origin): origin is string => Boolean(origin))
+      .map(trimTrailingSlash),
+  ),
+)
+
 export default buildConfig({
-  serverURL: process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000',
+  serverURL,
+  csrf,
   secret: process.env.PAYLOAD_SECRET || '',
   admin: {
     user: Users.slug,
