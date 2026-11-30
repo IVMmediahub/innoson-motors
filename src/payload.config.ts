@@ -20,6 +20,7 @@ import { TestDriveBookings } from '@/collections/TestDriveBookings'
 import { AboutPage } from '@/globals/AboutPage'
 import { ContactInfo } from '@/globals/ContactInfo'
 import { SiteSettings } from '@/globals/SiteSettings'
+import { HomePage } from '@/globals/HomePage'
 import { cloudinaryAdapter } from '@/lib/cloudinaryStorage'
 import AdminDashboard from '@/components/admin/Dashboard'
 import sharp from 'sharp'
@@ -102,7 +103,7 @@ export default buildConfig({
     Newsletter,
     TestDriveBookings,
   ],
-  globals: [AboutPage, ContactInfo, SiteSettings],
+  globals: [HomePage, AboutPage, ContactInfo, SiteSettings],
   typescript: {
     outputFile: path.resolve(dirname, 'payload-types.ts'),
   },

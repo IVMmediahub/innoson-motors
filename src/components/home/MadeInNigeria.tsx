@@ -2,7 +2,8 @@
 
 import type { CSSProperties } from "react";
 import Image from "next/image";
-import { Btn, EYEBROW, ROUTES } from "./ui";
+import { Btn, EYEBROW } from "./ui";
+import { HOME_DEFAULTS, type HomeContent, type HomeStat } from "@/lib/home-content";
 import { useInView } from "./useInView";
 
 /**
@@ -60,7 +61,41 @@ function Counter({ value, base, plus = false }: { value: string; base: number; p
 
 const LABEL = "text-[12px] leading-[1.4] text-ivm-muted md:text-[14px]";
 
-export default function MadeInNigeria({ image = "/images/home/v2/factory.png" }: { image?: string }) {
+/** "2007" / "7+" roll up as odometers; anything else ("CNG") is plain text. */
+function Stat({ stat, index }: { stat: HomeStat; index: number }) {
+  const m = /^(\d+)(\+?)$/.exec(stat.value.trim());
+  return (
+    <div className="flex min-w-0 flex-col gap-[2px] md:gap-1">
+      {m ? (
+        <Counter value={m[1]} plus={Boolean(m[2])} base={0.4 + index * 0.05} />
+      ) : (
+        <p className="text-[24px] font-semibold leading-[1.2] text-ivm-ink md:text-[32px]">{stat.value}</p>
+      )}
+      <p className={LABEL}>
+        {stat.shortLabel ? (
+          <>
+            <span className="hidden lg:inline">{stat.label}</span>
+            <span className="lg:hidden">{stat.shortLabel}</span>
+          </>
+        ) : (
+          stat.label
+        )}
+      </p>
+    </div>
+  );
+}
+
+const DEF = HOME_DEFAULTS.madeInNigeria;
+
+export default function MadeInNigeria({
+  eyebrow = DEF.eyebrow,
+  heading = DEF.heading,
+  text = DEF.text,
+  image = DEF.image,
+  imageAlt = DEF.imageAlt,
+  stats = DEF.stats,
+  button = DEF.button,
+}: Partial<Omit<HomeContent["madeInNigeria"], "show">>) {
   const { ref, visible } = useInView<HTMLElement>(0.3);
 
   return (
@@ -71,7 +106,7 @@ export default function MadeInNigeria({ image = "/images/home/v2/factory.png" }:
     >
       <div className="relative h-[260px] w-full overflow-hidden md:h-[400px] lg:h-[720px] lg:w-[49.4%] lg:shrink-0">
         <div className="hv-settle absolute inset-0">
-          <Image src={image} alt="IVM production line at the Nnewi plant" fill sizes="(min-width: 1024px) 680px, 100vw" className="object-cover" />
+          <Image src={image} alt={imageAlt} fill sizes="(min-width: 1024px) 680px, 100vw" className="object-cover" />
         </div>
       </div>
 
@@ -79,48 +114,28 @@ export default function MadeInNigeria({ image = "/images/home/v2/factory.png" }:
       <div className="hidden h-1 md:block lg:hidden" aria-hidden />
 
       <div className="flex min-w-0 flex-col items-start gap-5 lg:flex-1 lg:justify-center lg:gap-6 lg:pl-12 lg:pr-8 xl:pl-20">
-        <p className={`hv-rise text-ivm-blue ${EYEBROW}`}>Made in Nnewi, Nigeria</p>
+        <p className={`hv-rise text-ivm-blue ${EYEBROW}`}>{eyebrow}</p>
         <h2
           className="hv-rise text-[24px] font-semibold leading-[1.2] text-ivm-ink md:max-w-[720px] md:text-[32px] lg:max-w-[528px] lg:text-[48px]"
           style={{ "--i": 1 } as CSSProperties}
         >
-          Built in Nnewi, for Africa.
+          {heading}
         </h2>
         <p
           className="hv-rise text-[14px] leading-[1.4] text-ivm-muted md:max-w-[600px] md:text-[20px] lg:max-w-[528px]"
           style={{ "--i": 2 } as CSSProperties}
         >
-          Designed and built at our plant in Nnewi, Anambra State - brand-new vehicles engineered for African
-          roads, backed by local parts and service.
+          {text}
         </p>
 
         <div className="grid w-full grid-cols-2 gap-x-4 gap-y-5 md:grid-cols-4 md:gap-4 lg:max-w-[528px] lg:grid-cols-2 lg:gap-6">
-          <div className="flex min-w-0 flex-col gap-[2px] md:gap-1">
-            <Counter value="2007" base={0.4} />
-            <p className={LABEL}>Founded in Nnewi</p>
-          </div>
-          <div className="flex min-w-0 flex-col gap-[2px] md:gap-1">
-            <Counter value="2010" base={0.45} />
-            <p className={LABEL}>
-              <span className="hidden lg:inline">Vehicle plant commissioned</span>
-              <span className="lg:hidden">Plant commissioned</span>
-            </p>
-          </div>
-          <div className="flex min-w-0 flex-col gap-[2px] md:gap-1">
-            <p className="text-[24px] font-semibold leading-[1.2] text-ivm-ink md:text-[32px]">CNG</p>
-            <p className={LABEL}>
-              <span className="hidden lg:inline">Gas-powered buses since 2022</span>
-              <span className="lg:hidden">Gas buses since 2022</span>
-            </p>
-          </div>
-          <div className="flex min-w-0 flex-col gap-[2px] md:gap-1">
-            <Counter value="7" plus base={0.5} />
-            <p className={LABEL}>African export markets</p>
-          </div>
+          {stats.map((stat, idx) => (
+            <Stat key={`${stat.value}-${idx}`} stat={stat} index={idx} />
+          ))}
         </div>
 
-        <Btn href="/about" className="w-full md:w-[200px] lg:w-[264px]">
-          Our Story
+        <Btn href={button.href} className="w-full md:w-[200px] lg:w-[264px]">
+          {button.label}
         </Btn>
       </div>
     </section>

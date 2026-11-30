@@ -108,11 +108,13 @@ export interface Config {
   };
   fallbackLocale: null;
   globals: {
+    'home-page': HomePage;
     'about-page': AboutPage;
     'contact-info': ContactInfo;
     'site-settings': SiteSetting;
   };
   globalsSelect: {
+    'home-page': HomePageSelect<false> | HomePageSelect<true>;
     'about-page': AboutPageSelect<false> | AboutPageSelect<true>;
     'contact-info': ContactInfoSelect<false> | ContactInfoSelect<true>;
     'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
@@ -923,6 +925,191 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   createdAt?: T;
 }
 /**
+ * Everything on the front page. Changes appear on the live site within about a minute of saving. Empty fields fall back to the original text or image.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "home-page".
+ */
+export interface HomePage {
+  id: number;
+  hero?: {
+    slides?:
+      | {
+          eyebrow: string;
+          title: string;
+          /**
+           * Wide landscape photo, at least 1920px wide. Leave empty to keep the current photo.
+           */
+          image?: (number | null) | Media;
+          alt?: string | null;
+          id?: string | null;
+        }[]
+      | null;
+    primaryButton?: {
+      label?: string | null;
+      /**
+       * A page on this site such as /vehicles, or a full web address.
+       */
+      href?: string | null;
+    };
+    secondaryButton?: {
+      label?: string | null;
+      /**
+       * A page on this site such as /vehicles, or a full web address.
+       */
+      href?: string | null;
+    };
+  };
+  video?: {
+    show?: boolean | null;
+    /**
+     * Paste the web address of an .mp4 file, for example one uploaded to Cloudinary. Keep it under about 15 MB so the page stays fast. Leave as it is to keep the current video.
+     */
+    videoUrl?: string | null;
+    /**
+     * Leave empty to keep the current image.
+     */
+    poster?: (number | null) | Media;
+  };
+  offer?: {
+    show?: boolean | null;
+    label?: string | null;
+    title?: string | null;
+    description?: string | null;
+    priceLabel?: string | null;
+    price?: string | null;
+    /**
+     * Leave empty to keep the current image.
+     */
+    image?: (number | null) | Media;
+    primaryButton?: {
+      label?: string | null;
+      /**
+       * A page on this site such as /vehicles, or a full web address.
+       */
+      href?: string | null;
+    };
+    secondaryButton?: {
+      label?: string | null;
+      /**
+       * A page on this site such as /vehicles, or a full web address.
+       */
+      href?: string | null;
+    };
+  };
+  models?: {
+    heading?: string | null;
+    text?: string | null;
+    button?: {
+      label?: string | null;
+      /**
+       * A page on this site such as /vehicles, or a full web address.
+       */
+      href?: string | null;
+    };
+  };
+  madeInNigeria?: {
+    show?: boolean | null;
+    eyebrow?: string | null;
+    heading?: string | null;
+    text?: string | null;
+    /**
+     * Leave empty to keep the current image.
+     */
+    image?: (number | null) | Media;
+    imageAlt?: string | null;
+    /**
+     * Up to 4. Numbers like 2007 or 7+ roll up like a counter; anything else (e.g. CNG) is shown as plain text.
+     */
+    stats?:
+      | {
+          value: string;
+          label: string;
+          shortLabel?: string | null;
+          id?: string | null;
+        }[]
+      | null;
+    button?: {
+      label?: string | null;
+      /**
+       * A page on this site such as /vehicles, or a full web address.
+       */
+      href?: string | null;
+    };
+  };
+  whatsNew?: {
+    show?: boolean | null;
+    heading?: string | null;
+    buttonLabel?: string | null;
+    items?:
+      | {
+          title: string;
+          description: string;
+          shortDescription?: string | null;
+          /**
+           * Portrait-friendly photo. Leave empty to keep the current photo.
+           */
+          image?: (number | null) | Media;
+          href?: string | null;
+          id?: string | null;
+        }[]
+      | null;
+  };
+  financing?: {
+    show?: boolean | null;
+    eyebrow?: string | null;
+    heading?: string | null;
+    text?: string | null;
+    /**
+     * Leave empty to keep the current image.
+     */
+    image?: (number | null) | Media;
+    imageAlt?: string | null;
+    primaryButton?: {
+      label?: string | null;
+      /**
+       * A page on this site such as /vehicles, or a full web address.
+       */
+      href?: string | null;
+    };
+    secondaryButton?: {
+      label?: string | null;
+      /**
+       * A page on this site such as /vehicles, or a full web address.
+       */
+      href?: string | null;
+    };
+  };
+  app?: {
+    show?: boolean | null;
+    eyebrow?: string | null;
+    /**
+     * Clear it to hide the badge.
+     */
+    badge?: string | null;
+    heading?: string | null;
+    text?: string | null;
+    features?:
+      | {
+          label: string;
+          icon?: ('service' | 'warranty' | 'manual' | 'dealer') | null;
+          id?: string | null;
+        }[]
+      | null;
+    storeCaption?: string | null;
+    /**
+     * Leave empty to keep the current image.
+     */
+    background?: (number | null) | Media;
+    /**
+     * Leave empty to keep the current image.
+     */
+    phones?: (number | null) | Media;
+  };
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "about-page".
  */
@@ -1035,6 +1222,164 @@ export interface SiteSetting {
   financePartnerText?: string | null;
   updatedAt?: string | null;
   createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "home-page_select".
+ */
+export interface HomePageSelect<T extends boolean = true> {
+  hero?:
+    | T
+    | {
+        slides?:
+          | T
+          | {
+              eyebrow?: T;
+              title?: T;
+              image?: T;
+              alt?: T;
+              id?: T;
+            };
+        primaryButton?:
+          | T
+          | {
+              label?: T;
+              href?: T;
+            };
+        secondaryButton?:
+          | T
+          | {
+              label?: T;
+              href?: T;
+            };
+      };
+  video?:
+    | T
+    | {
+        show?: T;
+        videoUrl?: T;
+        poster?: T;
+      };
+  offer?:
+    | T
+    | {
+        show?: T;
+        label?: T;
+        title?: T;
+        description?: T;
+        priceLabel?: T;
+        price?: T;
+        image?: T;
+        primaryButton?:
+          | T
+          | {
+              label?: T;
+              href?: T;
+            };
+        secondaryButton?:
+          | T
+          | {
+              label?: T;
+              href?: T;
+            };
+      };
+  models?:
+    | T
+    | {
+        heading?: T;
+        text?: T;
+        button?:
+          | T
+          | {
+              label?: T;
+              href?: T;
+            };
+      };
+  madeInNigeria?:
+    | T
+    | {
+        show?: T;
+        eyebrow?: T;
+        heading?: T;
+        text?: T;
+        image?: T;
+        imageAlt?: T;
+        stats?:
+          | T
+          | {
+              value?: T;
+              label?: T;
+              shortLabel?: T;
+              id?: T;
+            };
+        button?:
+          | T
+          | {
+              label?: T;
+              href?: T;
+            };
+      };
+  whatsNew?:
+    | T
+    | {
+        show?: T;
+        heading?: T;
+        buttonLabel?: T;
+        items?:
+          | T
+          | {
+              title?: T;
+              description?: T;
+              shortDescription?: T;
+              image?: T;
+              href?: T;
+              id?: T;
+            };
+      };
+  financing?:
+    | T
+    | {
+        show?: T;
+        eyebrow?: T;
+        heading?: T;
+        text?: T;
+        image?: T;
+        imageAlt?: T;
+        primaryButton?:
+          | T
+          | {
+              label?: T;
+              href?: T;
+            };
+        secondaryButton?:
+          | T
+          | {
+              label?: T;
+              href?: T;
+            };
+      };
+  app?:
+    | T
+    | {
+        show?: T;
+        eyebrow?: T;
+        badge?: T;
+        heading?: T;
+        text?: T;
+        features?:
+          | T
+          | {
+              label?: T;
+              icon?: T;
+              id?: T;
+            };
+        storeCaption?: T;
+        background?: T;
+        phones?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

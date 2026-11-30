@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { PlayIcon } from "./ui";
+import { HOME_DEFAULTS } from "@/lib/home-content";
 
 /**
  * Full-screen film: muted, looping, autoplays while the section is in view.
@@ -10,11 +11,11 @@ import { PlayIcon } from "./ui";
  *
  * The corner control mirrors the design (40px circle, translucent black,
  * 1px white/50 border, two 4x14 bars) and doubles as a play/pause toggle.
- * Put the film at /public/videos/home-showcase.mp4 (or pass `videoSrc`).
+ * The video link and still image come from the admin (Content → Homepage → Brand video).
  */
 export default function VideoBanner({
-  videoSrc = "/videos/home-showcase.mp4",
-  poster = "/images/home/v2/hero.png",
+  videoSrc = HOME_DEFAULTS.video.videoUrl,
+  poster = HOME_DEFAULTS.video.poster,
 }: {
   videoSrc?: string;
   poster?: string;
@@ -80,7 +81,7 @@ export default function VideoBanner({
         onPlay={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
       >
-        <source src={videoSrc} type="video/mp4" />
+        <source key={videoSrc} src={videoSrc} type="video/mp4" />
       </video>
 
       <button

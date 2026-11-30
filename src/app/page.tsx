@@ -9,32 +9,40 @@ import NewestModels from "@/components/home/NewestModels";
 import PaymentBanner from "@/components/home/PaymentBanner";
 import IvmApp from "@/components/home/IvmApp";
 import { getFeaturedModels } from "@/server/models";
+import { getHomeContent } from "@/server/home";
 import { modelsAsVehicleCards } from "@/lib/adapters";
 
 export const revalidate = 60;
 
-export default async function HomePage() {
-  let featured;
+async function getFeatured() {
   try {
-    const models = await getFeaturedModels(6);
-    featured = modelsAsVehicleCards(models);
+    return modelsAsVehicleCards(await getFeaturedModels(6));
   } catch {
-    featured = undefined;
+    return undefined;
   }
+}
+
+export default async function HomePage() {
+  // All homepage copy and images are edited in the admin: Content → Homepage.
+  const [featured, home] = await Promise.all([getFeatured(), getHomeContent()]);
+  const { hero, video, offer, models, madeInNigeria, whatsNew, financing, app } = home;
+
   return (
     <>
       {/* Header floats over the hero (transparent until you scroll) */}
       <Header overlay />
       <main className="font-[family-name:var(--font-inter)]">
-        <Hero />
-        <VideoBanner />
-        <SpecialOfferCard />
-        <CarModelShowcase initialVehicles={featured} />
+        <Hero {...hero} />
+        {video.show && <VideoBanner videoSrc={video.videoUrl} poster={video.poster} />}
+        {offer.show && <SpecialOfferCard {...offer} />}
+        <CarModelShowcase initialVehicles={featured} {...models} />
 
-        <MadeInNigeria />
-        <NewestModels />
-        <PaymentBanner />
-        <IvmApp />
+        {madeInNigeria.show && <MadeInNigeria {...madeInNigeria} />}
+        {whatsNew.show && (
+          <NewestModels items={whatsNew.items} heading={whatsNew.heading} buttonLabel={whatsNew.buttonLabel} />
+        )}
+        {financing.show && <PaymentBanner {...financing} />}
+        {app.show && <IvmApp {...app} />}
       </main>
       <SimpleFooter />
     </>
