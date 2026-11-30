@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { btnClass, Chevron } from "./ui";
 import { useInView } from "./useInView";
+import { HOME_DEFAULTS } from "@/lib/home-content";
 
 /**
  * "What's New at IVM": promo tiles.
@@ -25,33 +26,15 @@ export interface NewestModelItem {
   href: string;
 }
 
-const FALLBACK: NewestModelItem[] = [
-  {
-    id: "n1",
-    title: "Newest Car Model",
-    description: "Comfort, technology and space - built in Nnewi.",
-    shortDescription: "Comfort and space, built in Nnewi.",
-    image: "/images/home/v2/promo-1.png",
-    href: "/vehicles",
-  },
-  {
-    id: "n2",
-    title: "Electric Mobility",
-    description: "The next chapter of made-in-Nigeria driving.",
-    shortDescription: "Made-in-Nigeria driving, electric.",
-    image: "/images/home/v2/promo-2.png",
-    href: "/vehicles",
-  },
-  {
-    id: "n3",
-    title: "Explore the Range",
-    description: "24 models, built in Nnewi.",
-    image: "/images/home/v2/promo-3.png",
-    href: "/vehicles",
-  },
-];
-
-export default function NewestModels({ items = FALLBACK }: { items?: NewestModelItem[] }) {
+export default function NewestModels({
+  items = HOME_DEFAULTS.whatsNew.items,
+  heading = HOME_DEFAULTS.whatsNew.heading,
+  buttonLabel = HOME_DEFAULTS.whatsNew.buttonLabel,
+}: {
+  items?: NewestModelItem[];
+  heading?: string;
+  buttonLabel?: string;
+}) {
   const { ref, visible } = useInView<HTMLElement>(0.2);
   const scroller = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
@@ -99,11 +82,11 @@ export default function NewestModels({ items = FALLBACK }: { items?: NewestModel
       data-visible={visible}
       className="mx-auto flex w-full max-w-[1440px] flex-col gap-5 pl-4 pt-[72px] md:gap-6 md:px-6 md:pt-24 lg:gap-8 lg:px-8 lg:pt-28"
       aria-roledescription="carousel"
-      aria-label="What's new at IVM"
+      aria-label={heading}
     >
       <div className="hv-rise flex items-center justify-between">
         <h2 className="text-[24px] font-semibold leading-[1.2] text-ivm-ink md:text-[32px] lg:text-[48px]">
-          What’s New at IVM
+          {heading}
         </h2>
         <div className="hidden gap-[10px] md:flex lg:gap-3">
           <button type="button" aria-label="Previous" disabled={atStart} onClick={() => by(-1)} className={arrow}>
@@ -164,14 +147,14 @@ export default function NewestModels({ items = FALLBACK }: { items?: NewestModel
                   className: "w-full group-hover:bg-white/85 group-focus-within:bg-white/85",
                 })}
               >
-                Read More
+                {buttonLabel}
               </span>
             </div>
             <Link
               href={item.href}
               className="absolute inset-0 z-10 rounded-lg focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white"
             >
-              <span className="sr-only">Read more about {item.title}</span>
+              <span className="sr-only">{buttonLabel}: {item.title}</span>
             </Link>
           </article>
         ))}

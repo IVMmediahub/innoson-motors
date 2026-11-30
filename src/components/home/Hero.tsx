@@ -3,52 +3,33 @@
 import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import Image from "next/image";
-import { Btn, ROUTES } from "./ui";
+import { Btn } from "./ui";
+import { HOME_DEFAULTS, type HomeContent } from "@/lib/home-content";
 
 /**
  * Hero carousel.
  * Figma: desktop 943:443 (1440x860) / tablet 958:500 (768x900) / mobile 957:464 (393x720).
  *
- * Only slide 1 exists in the design. Slides 2 and 3 keep your existing photos/copy,
- * re-laid out in the new typography. Edit SLIDES to change them.
+ * Slides, headlines, photos and buttons come from the admin (Content → Homepage → Top banner).
+ * Defaults live in src/lib/home-content.ts.
  */
-const SLIDES = [
-  {
-    id: 1,
-    image: "/images/home/v2/hero.png",
-    eyebrow: "Nigeria’s first indigenous automaker",
-    title: "Pride of African Roads",
-    alt: "IVM sedan on an open road at sunset",
-  },
-  {
-    id: 2,
-    image: "/images/home/v2/hero.png",
-    eyebrow: "Built for Africa",
-    title: "Unmatched Strength & Durability",
-    alt: "Featured IVM vehicle showpiece",
-  },
-  {
-    id: 4,
-    image: "/images/home/v2/hero.png",
-    eyebrow: "Quality & Reliability",
-    title: "Engineered for Perfection",
-    alt: "IVM vehicle interior",
-  },
-];
 
 // The Figma motion timeline is 12 s long; one slide = one full loop.
 const AUTOPLAY_DELAY = 8000;
 
-export default function Hero() {
+export default function Hero({
+  slides: slidesProp = HOME_DEFAULTS.hero.slides,
+  primaryButton = HOME_DEFAULTS.hero.primaryButton,
+  secondaryButton = HOME_DEFAULTS.hero.secondaryButton,
+}: Partial<HomeContent["hero"]>) {
+  const SLIDES = slidesProp.length ? slidesProp : HOME_DEFAULTS.hero.slides;
   const [activeSlide, setActiveSlide] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const touchStartX = useRef<number | null>(null);
 
-  const nextSlide = useCallback(() => setActiveSlide((p) => (p + 1) % SLIDES.length), []);
-  const prevSlide = useCallback(
-    () => setActiveSlide((p) => (p - 1 + SLIDES.length) % SLIDES.length),
-    [],
-  );
+  const count = SLIDES.length;
+  const nextSlide = useCallback(() => setActiveSlide((p) => (p + 1) % count), [count]);
+  const prevSlide = useCallback(() => setActiveSlide((p) => (p - 1 + count) % count), [count]);
 
   useEffect(() => {
     if (isPaused) return;
@@ -134,17 +115,17 @@ export default function Hero() {
           className="hero-rise-24 flex w-full flex-col gap-3 md:w-auto md:flex-row md:gap-4 lg:gap-6"
           style={{ "--d": "1.18s" } as CSSProperties}
         >
-          <Btn href={ROUTES.vehicles} className="w-full md:w-[300px] lg:w-[264px]">
-            Explore Vehicles
+          <Btn href={primaryButton.href} className="w-full md:w-[300px] lg:w-[264px]">
+            {primaryButton.label}
           </Btn>
-          <Btn href={ROUTES.testDrive} variant="secondary" className="w-full md:w-[300px] lg:w-[264px]">
-            Book a Test Drive
+          <Btn href={secondaryButton.href} variant="secondary" className="w-full md:w-[300px] lg:w-[264px]">
+            {secondaryButton.label}
           </Btn>
         </div>
 
-        {/* Dots: active = 24px pill, others 8px (all white in the design) */}
+        {/* Dots: active = 24px pill, others 8px (all white in the design). Hidden for a single slide. */}
         <div
-          className="hero-rise-24 flex items-center gap-2 pt-3 md:pt-0"
+          className={`hero-rise-24 items-center gap-2 pt-3 md:pt-0 ${count < 2 ? "hidden" : "flex"}`}
           style={{ "--d": "1.36s" } as CSSProperties}
         >
           {SLIDES.map((_, index) => (

@@ -6,6 +6,7 @@ import Link from "next/link";
 import { FaArrowRight } from "react-icons/fa6";
 import type { Vehicle } from "@/components/vehicles/vehicles-data";
 import { Btn, Chevron, ROUTES } from "./ui";
+import { HOME_DEFAULTS, type HomeContent } from "@/lib/home-content";
 import { useInView } from "./useInView";
 
 /**
@@ -49,7 +50,12 @@ function tabFor(v: unknown): Tab | undefined {
   return undefined;
 }
 
-export default function CarModelShowcase({ initialVehicles }: { initialVehicles?: Vehicle[] }) {
+export default function CarModelShowcase({
+  initialVehicles,
+  heading = HOME_DEFAULTS.models.heading,
+  text = HOME_DEFAULTS.models.text,
+  button = HOME_DEFAULTS.models.button,
+}: { initialVehicles?: Vehicle[] } & Partial<HomeContent["models"]>) {
   const all: CarModel[] = useMemo(
     () =>
       initialVehicles && initialVehicles.length > 0
@@ -108,15 +114,15 @@ export default function CarModelShowcase({ initialVehicles }: { initialVehicles?
       <div className="flex items-end justify-between">
         <div className="hv-rise flex flex-col gap-[6px] lg:gap-2">
           <h2 className="text-[24px] font-semibold leading-[1.2] text-ivm-ink md:text-[32px] lg:text-[48px]">
-            Explore Our Car Models
+            {heading}
           </h2>
           <p className="text-[14px] leading-[1.4] text-ivm-muted md:text-[16px] lg:text-[20px]">
-            Brand-new vehicles built in Nnewi for African roads.
+            {text}
           </p>
         </div>
         <div className="hidden shrink-0 md:block md:w-40 lg:w-[180px]">
-          <Btn href={ROUTES.vehicles} className="w-full">
-            See All Models
+          <Btn href={button.href} className="w-full">
+            {button.label}
           </Btn>
         </div>
       </div>
@@ -225,8 +231,8 @@ export default function CarModelShowcase({ initialVehicles }: { initialVehicles?
 
       {/* Mobile: See All Models sits below the card */}
       <div className="md:hidden">
-        <Btn href={ROUTES.vehicles} className="w-full">
-          See All Models
+        <Btn href={button.href} className="w-full">
+          {button.label}
         </Btn>
       </div>
     </section>

@@ -10,6 +10,7 @@ export const REVALIDATE_TAGS = {
   authors: 'authors',
   tags: 'tags',
   dealerships: 'dealerships',
+  homePage: 'global:home-page',
   aboutPage: 'global:about-page',
   contactInfo: 'global:contact-info',
   siteSettings: 'global:site-settings',

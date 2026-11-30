@@ -2,7 +2,8 @@
 
 import type { CSSProperties } from "react";
 import Image from "next/image";
-import { Btn, EYEBROW, ROUTES } from "./ui";
+import { Btn, EYEBROW } from "./ui";
+import { HOME_DEFAULTS, type HomeLink } from "@/lib/home-content";
 import { useInView } from "./useInView";
 
 /**
@@ -15,22 +16,26 @@ type Props = {
   label?: string;
   title?: string;
   description?: string;
+  priceLabel?: string;
   price?: string;
   image?: string;
-  quoteHref?: string;
-  moreHref?: string;
+  primaryButton?: HomeLink;
+  secondaryButton?: HomeLink;
 };
+
+const DEF = HOME_DEFAULTS.offer;
 
 const i = (n: number) => ({ "--i": n }) as CSSProperties;
 
 export default function SpecialOfferCard({
-  label = "Special offer",
-  title = "So it’s time for a new ride.",
-  description = "Brand-new, made in Nigeria, with Access Bank financing available.",
-  price = "₦28,000,000",
-  image = "/images/home/v2/offer.png",
-  quoteHref = ROUTES.quote,
-  moreHref = ROUTES.vehicles,
+  label = DEF.label,
+  title = DEF.title,
+  description = DEF.description,
+  priceLabel = DEF.priceLabel,
+  price = DEF.price,
+  image = DEF.image,
+  primaryButton = DEF.primaryButton,
+  secondaryButton = DEF.secondaryButton,
 }: Props) {
   const { ref, visible } = useInView<HTMLElement>(0.3);
 
@@ -64,22 +69,26 @@ export default function SpecialOfferCard({
           {description}
         </p>
 
-        <div className="hv-rise relative flex flex-col md:gap-[2px]" style={i(3)}>
-          <p className="text-[12px] leading-[1.4] md:text-[14px] lg:text-[16px]">Starting from</p>
-          <p className="whitespace-nowrap text-[28px] font-semibold leading-[1.2] md:text-[48px] lg:text-[56px] lg:leading-[1.1]">
-            {price}
-          </p>
-        </div>
+        {(priceLabel || price) && (
+          <div className="hv-rise relative flex flex-col md:gap-[2px]" style={i(3)}>
+            {priceLabel && <p className="text-[12px] leading-[1.4] md:text-[14px] lg:text-[16px]">{priceLabel}</p>}
+            {price && (
+              <p className="whitespace-nowrap text-[28px] font-semibold leading-[1.2] md:text-[48px] lg:text-[56px] lg:leading-[1.1]">
+                {price}
+              </p>
+            )}
+          </div>
+        )}
 
         <div
           className="hv-rise relative flex w-full flex-col gap-[10px] md:w-auto md:flex-row md:gap-3 lg:gap-4"
           style={i(4)}
         >
-          <Btn href={quoteHref} className="w-full md:w-[180px] lg:w-[200px]">
-            Get a Quote
+          <Btn href={primaryButton.href} className="w-full md:w-[180px] lg:w-[200px]">
+            {primaryButton.label}
           </Btn>
-          <Btn href={moreHref} variant="secondary" className="w-full md:w-[180px] lg:w-[200px]">
-            Discover More
+          <Btn href={secondaryButton.href} variant="secondary" className="w-full md:w-[180px] lg:w-[200px]">
+            {secondaryButton.label}
           </Btn>
         </div>
       </div>
