@@ -21,6 +21,7 @@ import { AboutPage } from '@/globals/AboutPage'
 import { ContactInfo } from '@/globals/ContactInfo'
 import { SiteSettings } from '@/globals/SiteSettings'
 import { HomePage } from '@/globals/HomePage'
+import { ensureHomePageSchema } from '@/lib/ensureHomePageSchema'
 import { cloudinaryAdapter } from '@/lib/cloudinaryStorage'
 import AdminDashboard from '@/components/admin/Dashboard'
 import sharp from 'sharp'
@@ -82,6 +83,8 @@ export default buildConfig({
     },
   },
   sharp,
+  // Creates the Homepage tables on first start after deploy (no-op afterwards).
+  onInit: ensureHomePageSchema,
   editor: lexicalEditor({}),
   db: postgresAdapter({
     pool: {

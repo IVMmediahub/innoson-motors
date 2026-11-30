@@ -1,0 +1,157 @@
+import type { Payload } from 'payload'
+import { sql } from '@payloadcms/db-postgres'
+
+/**
+ * Creates the tables behind the admin's "Homepage" global (src/globals/HomePage.ts) if they
+ * don't exist yet. Runs once per server start from `onInit` in payload.config.ts.
+ *
+ * Why not a Payload migration? This project's database has been managed with dev-mode schema
+ * push and has no migration history. Payload's production migration runner stops with an
+ * interactive "you've run Payload in dev mode" prompt on such databases, which would take the
+ * site down. This is idempotent instead: it does nothing once `payload.home_page` exists, takes an
+ * advisory lock so parallel cold starts can't race, and never throws (the homepage falls back to
+ * its default content if the table is missing).
+ *
+ * The SQL is exactly what `payload migrate:create` generates for the Homepage global.
+ * Once the project adopts migrations, replace this with a regular migration and delete this file.
+ */
+const CREATE_HOME_PAGE_SCHEMA = `
+DO $$
+BEGIN
+  PERFORM pg_advisory_xact_lock(hashtext('innoson:home_page_schema'));
+  IF to_regclass('"payload"."home_page"') IS NULL THEN
+    IF to_regtype('"payload"."enum_home_page_app_features_icon"') IS NULL THEN
+      CREATE TYPE "payload"."enum_home_page_app_features_icon" AS ENUM('service', 'warranty', 'manual', 'dealer');
+    END IF;
+    CREATE TABLE "payload"."home_page_hero_slides" (
+      "_order" integer NOT NULL,
+      "_parent_id" integer NOT NULL,
+      "id" varchar PRIMARY KEY NOT NULL,
+      "eyebrow" varchar NOT NULL,
+      "title" varchar NOT NULL,
+      "image_id" integer,
+      "alt" varchar
+      );
+    CREATE TABLE "payload"."home_page_made_in_nigeria_stats" (
+      "_order" integer NOT NULL,
+      "_parent_id" integer NOT NULL,
+      "id" varchar PRIMARY KEY NOT NULL,
+      "value" varchar NOT NULL,
+      "label" varchar NOT NULL,
+      "short_label" varchar
+      );
+    CREATE TABLE "payload"."home_page_whats_new_items" (
+      "_order" integer NOT NULL,
+      "_parent_id" integer NOT NULL,
+      "id" varchar PRIMARY KEY NOT NULL,
+      "title" varchar NOT NULL,
+      "description" varchar NOT NULL,
+      "short_description" varchar,
+      "image_id" integer,
+      "href" varchar DEFAULT '/vehicles'
+      );
+    CREATE TABLE "payload"."home_page_app_features" (
+      "_order" integer NOT NULL,
+      "_parent_id" integer NOT NULL,
+      "id" varchar PRIMARY KEY NOT NULL,
+      "label" varchar NOT NULL,
+      "icon" "payload"."enum_home_page_app_features_icon" DEFAULT 'service'
+      );
+    CREATE TABLE "payload"."home_page" (
+      "id" serial PRIMARY KEY NOT NULL,
+      "hero_primary_button_label" varchar DEFAULT 'Explore Vehicles',
+      "hero_primary_button_href" varchar DEFAULT '/vehicles',
+      "hero_secondary_button_label" varchar DEFAULT 'Book a Test Drive',
+      "hero_secondary_button_href" varchar DEFAULT '/book-a-test-drive',
+      "video_show" boolean DEFAULT true,
+      "video_video_url" varchar DEFAULT '/videos/home-showcase.mp4',
+      "video_poster_id" integer,
+      "offer_show" boolean DEFAULT true,
+      "offer_label" varchar DEFAULT 'Special offer',
+      "offer_title" varchar DEFAULT 'So it’s time for a new ride.',
+      "offer_description" varchar DEFAULT 'Brand-new, made in Nigeria, with Access Bank financing available.',
+      "offer_price_label" varchar DEFAULT 'Starting from',
+      "offer_price" varchar DEFAULT '₦28,000,000',
+      "offer_image_id" integer,
+      "offer_primary_button_label" varchar DEFAULT 'Get a Quote',
+      "offer_primary_button_href" varchar DEFAULT '/contact',
+      "offer_secondary_button_label" varchar DEFAULT 'Discover More',
+      "offer_secondary_button_href" varchar DEFAULT '/vehicles',
+      "models_heading" varchar DEFAULT 'Explore Our Car Models',
+      "models_text" varchar DEFAULT 'Brand-new vehicles built in Nnewi for African roads.',
+      "models_button_label" varchar DEFAULT 'See All Models',
+      "models_button_href" varchar DEFAULT '/vehicles',
+      "made_in_nigeria_show" boolean DEFAULT true,
+      "made_in_nigeria_eyebrow" varchar DEFAULT 'Made in Nnewi, Nigeria',
+      "made_in_nigeria_heading" varchar DEFAULT 'Built in Nnewi, for Africa.',
+      "made_in_nigeria_text" varchar DEFAULT 'Designed and built at our plant in Nnewi, Anambra State - brand-new vehicles engineered for African roads, backed by local parts and service.',
+      "made_in_nigeria_image_id" integer,
+      "made_in_nigeria_image_alt" varchar DEFAULT 'IVM production line at the Nnewi plant',
+      "made_in_nigeria_button_label" varchar DEFAULT 'Our Story',
+      "made_in_nigeria_button_href" varchar DEFAULT '/about',
+      "whats_new_show" boolean DEFAULT true,
+      "whats_new_heading" varchar DEFAULT 'What’s New at IVM',
+      "whats_new_button_label" varchar DEFAULT 'Read More',
+      "financing_show" boolean DEFAULT true,
+      "financing_eyebrow" varchar DEFAULT 'Financing',
+      "financing_heading" varchar DEFAULT 'Drive now. Pay in flexible instalments.',
+      "financing_text" varchar DEFAULT 'Own a brand-new IVM vehicle with the Access Bank Auto Finance Plan, and spread your repayments over up to 36 months.',
+      "financing_image_id" integer,
+      "financing_image_alt" varchar DEFAULT 'Handing over the keys to a new IVM',
+      "financing_primary_button_label" varchar DEFAULT 'See Payment Plans',
+      "financing_primary_button_href" varchar DEFAULT '/financing',
+      "financing_secondary_button_label" varchar DEFAULT 'Get a Quote',
+      "financing_secondary_button_href" varchar DEFAULT '/contact',
+      "app_show" boolean DEFAULT true,
+      "app_eyebrow" varchar DEFAULT 'IVM App',
+      "app_badge" varchar DEFAULT 'Coming soon',
+      "app_heading" varchar DEFAULT 'Your IVM, always within reach.',
+      "app_text" varchar DEFAULT 'Soon you’ll be able to manage your vehicle, book a service, check your warranty and find a dealer - all from your phone.',
+      "app_store_caption" varchar DEFAULT 'Coming soon to the',
+      "app_background_id" integer,
+      "app_phones_id" integer,
+      "updated_at" timestamp(3) with time zone,
+      "created_at" timestamp(3) with time zone
+      );
+    ALTER TABLE "payload"."home_page_hero_slides" ADD CONSTRAINT "home_page_hero_slides_image_id_media_id_fk" FOREIGN KEY ("image_id") REFERENCES "payload"."media"("id") ON DELETE set null ON UPDATE no action;
+    ALTER TABLE "payload"."home_page_hero_slides" ADD CONSTRAINT "home_page_hero_slides_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "payload"."home_page"("id") ON DELETE cascade ON UPDATE no action;
+    ALTER TABLE "payload"."home_page_made_in_nigeria_stats" ADD CONSTRAINT "home_page_made_in_nigeria_stats_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "payload"."home_page"("id") ON DELETE cascade ON UPDATE no action;
+    ALTER TABLE "payload"."home_page_whats_new_items" ADD CONSTRAINT "home_page_whats_new_items_image_id_media_id_fk" FOREIGN KEY ("image_id") REFERENCES "payload"."media"("id") ON DELETE set null ON UPDATE no action;
+    ALTER TABLE "payload"."home_page_whats_new_items" ADD CONSTRAINT "home_page_whats_new_items_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "payload"."home_page"("id") ON DELETE cascade ON UPDATE no action;
+    ALTER TABLE "payload"."home_page_app_features" ADD CONSTRAINT "home_page_app_features_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "payload"."home_page"("id") ON DELETE cascade ON UPDATE no action;
+    ALTER TABLE "payload"."home_page" ADD CONSTRAINT "home_page_video_poster_id_media_id_fk" FOREIGN KEY ("video_poster_id") REFERENCES "payload"."media"("id") ON DELETE set null ON UPDATE no action;
+    ALTER TABLE "payload"."home_page" ADD CONSTRAINT "home_page_offer_image_id_media_id_fk" FOREIGN KEY ("offer_image_id") REFERENCES "payload"."media"("id") ON DELETE set null ON UPDATE no action;
+    ALTER TABLE "payload"."home_page" ADD CONSTRAINT "home_page_made_in_nigeria_image_id_media_id_fk" FOREIGN KEY ("made_in_nigeria_image_id") REFERENCES "payload"."media"("id") ON DELETE set null ON UPDATE no action;
+    ALTER TABLE "payload"."home_page" ADD CONSTRAINT "home_page_financing_image_id_media_id_fk" FOREIGN KEY ("financing_image_id") REFERENCES "payload"."media"("id") ON DELETE set null ON UPDATE no action;
+    ALTER TABLE "payload"."home_page" ADD CONSTRAINT "home_page_app_background_id_media_id_fk" FOREIGN KEY ("app_background_id") REFERENCES "payload"."media"("id") ON DELETE set null ON UPDATE no action;
+    ALTER TABLE "payload"."home_page" ADD CONSTRAINT "home_page_app_phones_id_media_id_fk" FOREIGN KEY ("app_phones_id") REFERENCES "payload"."media"("id") ON DELETE set null ON UPDATE no action;
+    CREATE INDEX "home_page_hero_slides_order_idx" ON "payload"."home_page_hero_slides" USING btree ("_order");
+    CREATE INDEX "home_page_hero_slides_parent_id_idx" ON "payload"."home_page_hero_slides" USING btree ("_parent_id");
+    CREATE INDEX "home_page_hero_slides_image_idx" ON "payload"."home_page_hero_slides" USING btree ("image_id");
+    CREATE INDEX "home_page_made_in_nigeria_stats_order_idx" ON "payload"."home_page_made_in_nigeria_stats" USING btree ("_order");
+    CREATE INDEX "home_page_made_in_nigeria_stats_parent_id_idx" ON "payload"."home_page_made_in_nigeria_stats" USING btree ("_parent_id");
+    CREATE INDEX "home_page_whats_new_items_order_idx" ON "payload"."home_page_whats_new_items" USING btree ("_order");
+    CREATE INDEX "home_page_whats_new_items_parent_id_idx" ON "payload"."home_page_whats_new_items" USING btree ("_parent_id");
+    CREATE INDEX "home_page_whats_new_items_image_idx" ON "payload"."home_page_whats_new_items" USING btree ("image_id");
+    CREATE INDEX "home_page_app_features_order_idx" ON "payload"."home_page_app_features" USING btree ("_order");
+    CREATE INDEX "home_page_app_features_parent_id_idx" ON "payload"."home_page_app_features" USING btree ("_parent_id");
+    CREATE INDEX "home_page_video_video_poster_idx" ON "payload"."home_page" USING btree ("video_poster_id");
+    CREATE INDEX "home_page_offer_offer_image_idx" ON "payload"."home_page" USING btree ("offer_image_id");
+    CREATE INDEX "home_page_made_in_nigeria_made_in_nigeria_image_idx" ON "payload"."home_page" USING btree ("made_in_nigeria_image_id");
+    CREATE INDEX "home_page_financing_financing_image_idx" ON "payload"."home_page" USING btree ("financing_image_id");
+    CREATE INDEX "home_page_app_app_background_idx" ON "payload"."home_page" USING btree ("app_background_id");
+    CREATE INDEX "home_page_app_app_phones_idx" ON "payload"."home_page" USING btree ("app_phones_id");
+  END IF;
+END
+$$;
+`
+
+export async function ensureHomePageSchema(payload: Payload): Promise<void> {
+  try {
+    const db = payload.db as unknown as { drizzle?: { execute: (q: unknown) => Promise<unknown> } }
+    if (!db.drizzle) return
+    await db.drizzle.execute(sql.raw(CREATE_HOME_PAGE_SCHEMA))
+  } catch (err) {
+    payload.logger.error({ err, msg: '[home] Could not create the Homepage tables' })
+  }
+}
