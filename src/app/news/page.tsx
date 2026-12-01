@@ -15,7 +15,8 @@ export const revalidate = 60;
 export default async function NewsPage() {
   let initial;
   try {
-    const res = await getPublishedPosts({ limit: 20 });
+    // Load every published post; the page searches, filters and paginates them client-side.
+    const res = await getPublishedPosts({ limit: 500 });
     initial = postsAsArticles(res.docs);
   } catch {
     initial = undefined;
