@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { FaArrowRight } from "react-icons/fa6";
@@ -21,6 +21,10 @@ import { useInView } from "./useInView";
 const TABS = ["Sedans", "SUVs", "MPVs", "Pickups", "Buses", "Electric"] as const;
 type Tab = (typeof TABS)[number];
 
+/** Autoplay speed, and how long a click or swipe holds the slider before it resumes. */
+const AUTOPLAY_MS = 2000;
+const INTERACTION_PAUSE_MS = 6000;
+
 interface CarModel {
   id: string;
   name: string;
@@ -34,6 +38,10 @@ const FALLBACK: CarModel[] = [
   { id: "fb-2", name: "IVM Capa", image: "/images/home/v2/model.png" },
   { id: "fb-3", name: "IVM G80", image: "/images/home/v2/model.png" },
 ];
+
+function prefersReducedMotion(): boolean {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
 
 function tabFor(v: unknown): Tab | undefined {
   const o = v as Record<string, unknown>;
@@ -86,15 +94,80 @@ export default function CarModelShowcase({
   const progress = `${((Math.min(index, count - 1) + 1) / count) * 100}%`;
 
   const canSlide = models.length > 1;
+  const enabledTabs = useMemo(
+    () => (hasCategories ? TABS.filter((t) => all.some((m) => m.tab === t)) : []),
+    [all, hasCategories],
+  );
 
-  const goPrev = () => setIndex((i) => (i - 1 + count) % count);
-  const goNext = () => setIndex((i) => (i + 1) % count);
+  // ---- Autoplay: next model every AUTOPLAY_MS; after a tab's last model, the next tab.
+  const [hovering, setHovering] = useState(false);
+  const [onScreen, setOnScreen] = useState(false);
+  const interacted = useRef(false);
+  const tabsRef = useRef<HTMLDivElement>(null);
+  const markInteraction = () => {
+    interacted.current = true;
+  };
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([entry]) => setOnScreen(entry.isIntersecting), {
+      threshold: 0.3,
+    });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [ref]);
+
+  useEffect(() => {
+    if (hovering || !onScreen || prefersReducedMotion()) return;
+    const lastModel = index >= models.length - 1;
+    const nextTab = enabledTabs[(enabledTabs.indexOf(tab) + 1) % Math.max(enabledTabs.length, 1)];
+    if (lastModel && !canSlide && (!nextTab || nextTab === tab)) return; // nothing to move to
+    // After someone clicks or swipes, hold their choice a little longer.
+    const delay = interacted.current ? INTERACTION_PAUSE_MS : AUTOPLAY_MS;
+    const id = window.setTimeout(() => {
+      interacted.current = false;
+      if (!lastModel) {
+        setIndex(index + 1);
+      } else if (nextTab && nextTab !== tab) {
+        setTab(nextTab);
+        setIndex(0);
+      } else {
+        setIndex(0);
+      }
+    }, delay);
+    return () => window.clearTimeout(id);
+  }, [tab, index, models.length, canSlide, enabledTabs, hovering, onScreen]);
+
+  // Keep the active category chip in view when the tabs row scrolls sideways (mobile).
+  useEffect(() => {
+    const strip = tabsRef.current;
+    const chip = strip?.querySelector<HTMLElement>('[aria-selected="true"]');
+    if (!strip || !chip || strip.scrollWidth <= strip.clientWidth) return;
+    const s = strip.getBoundingClientRect();
+    const c = chip.getBoundingClientRect();
+    strip.scrollTo({
+      left: strip.scrollLeft + (c.left - s.left) - (s.width - c.width) / 2,
+      behavior: prefersReducedMotion() ? "auto" : "smooth",
+    });
+  }, [tab]);
+
+  const goPrev = () => {
+    markInteraction();
+    setIndex((i) => (i - 1 + count) % count);
+  };
+  const goNext = () => {
+    markInteraction();
+    setIndex((i) => (i + 1) % count);
+  };
   const pickTab = (t: Tab) => {
+    markInteraction();
     setTab(t);
     setIndex(0);
   };
 
   const onTouchStart = (e: React.TouchEvent) => {
+    markInteraction();
     touchStartX.current = e.touches[0].clientX;
   };
   const onTouchEnd = (e: React.TouchEvent) => {
@@ -112,6 +185,8 @@ export default function CarModelShowcase({
     <section
       ref={ref}
       data-visible={visible}
+      onPointerEnter={(e) => e.pointerType === "mouse" && setHovering(true)}
+      onPointerLeave={(e) => e.pointerType === "mouse" && setHovering(false)}
       className="mx-auto flex w-full max-w-[1440px] flex-col gap-5 px-4 pt-[72px] md:gap-6 md:px-6 md:pt-24 lg:gap-8 lg:px-8 lg:pb-8 lg:pt-28"
     >
       {/* Header */}
@@ -135,6 +210,7 @@ export default function CarModelShowcase({
       <div
         className="hv-rise hv-noscrollbar -mx-4 flex gap-2 overflow-x-auto px-4 md:mx-0 md:px-0"
         style={{ "--i": 1 } as React.CSSProperties}
+        ref={tabsRef}
         role="tablist"
         aria-label="Vehicle categories"
       >
