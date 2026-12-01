@@ -288,11 +288,13 @@ export function buildVehicleDetail(model: ModelDetailDTO): VehicleDetailContent 
         },
       ];
 
-  const colours: DetailColour[] = isCaris
-    ? CARIS.colours
-    : (model.colorOptions ?? []).length > 0
+  // Images and colours always come from the admin when they are set, for every
+  // model including the Caris. The bundled files below are only fallbacks for
+  // slots the admin has left empty.
+  const colours: DetailColour[] =
+    (model.colorOptions ?? []).length > 0
       ? model.colorOptions.slice(0, 6).map((colour) => ({
-          name: colour.name,
+          name: colour.name.trim(),
           hex: colour.hexCode || "#D9D9D9",
           image: colour.image?.url ?? null,
         }))
@@ -302,44 +304,31 @@ export function buildVehicleDetail(model: ModelDetailDTO): VehicleDetailContent 
     gallery[index]?.image?.url;
 
   const heroImage =
-    model.heroImage?.url ??
-    (isCaris ? "/images/hero-caris.png" : (galleryImage(0) ?? "/images/hero-caris.png"));
+    model.heroImage?.url ?? galleryImage(0) ?? "/images/hero-caris.png";
 
-  const exteriorFeatured =
-    (isCaris ? "/images/exterior-hero.png" : galleryImage(1)) ?? "/images/exterior-hero.png";
-  const exteriorPhotos = isCaris
-    ? [
-        { image: "/images/exterior-detail-1.png", caption: "Front design" },
-        { image: "/images/exterior-detail-2.png", caption: "Rear design" },
-      ]
-    : [
-        {
-          image: galleryImage(2) ?? "/images/exterior-detail-1.png",
-          caption: gallery[2]?.caption ?? "Front design",
-        },
-        {
-          image: galleryImage(3) ?? "/images/exterior-detail-2.png",
-          caption: gallery[3]?.caption ?? "Rear design",
-        },
-      ];
+  const exteriorFeatured = galleryImage(1) ?? "/images/exterior-hero.png";
+  const exteriorPhotos = [
+    {
+      image: galleryImage(2) ?? "/images/exterior-detail-1.png",
+      caption: gallery[2]?.caption ?? "Front design",
+    },
+    {
+      image: galleryImage(3) ?? "/images/exterior-detail-2.png",
+      caption: gallery[3]?.caption ?? "Rear design",
+    },
+  ];
 
-  const interiorFeatured =
-    (isCaris ? "/images/interior-hero.jpg" : galleryImage(4)) ?? "/images/interior-hero.jpg";
-  const interiorPhotos = isCaris
-    ? [
-        { image: "/images/interior-detail-1.png", caption: "Comfortable seating" },
-        { image: "/images/interior-detail-2.png", caption: "Intuitive controls" },
-      ]
-    : [
-        {
-          image: galleryImage(5) ?? "/images/interior-detail-1.png",
-          caption: gallery[5]?.caption ?? "Comfortable seating",
-        },
-        {
-          image: galleryImage(6) ?? "/images/interior-detail-2.png",
-          caption: gallery[6]?.caption ?? "Intuitive controls",
-        },
-      ];
+  const interiorFeatured = galleryImage(4) ?? "/images/interior-hero.jpg";
+  const interiorPhotos = [
+    {
+      image: galleryImage(5) ?? "/images/interior-detail-1.png",
+      caption: gallery[5]?.caption ?? "Comfortable seating",
+    },
+    {
+      image: galleryImage(6) ?? "/images/interior-detail-2.png",
+      caption: gallery[6]?.caption ?? "Intuitive controls",
+    },
+  ];
 
   const technology =
     isCaris || technologyFeatures.length === 0
@@ -389,7 +378,10 @@ export function buildVehicleDetail(model: ModelDetailDTO): VehicleDetailContent 
       poster: galleryImage(7) ?? "/images/hero-caris.png",
       src: "/videos/home-showcase.mp4",
     },
-    technology: { ...technology, image: "/images/tech-reverse-camera.png" },
+    technology: {
+      ...technology,
+      image: galleryImage(8) ?? "/images/tech-reverse-camera.png",
+    },
     cta: {
       heading: `Own the ${name}`,
       body: "Get a quote, or visit a showroom and drive it first.",
