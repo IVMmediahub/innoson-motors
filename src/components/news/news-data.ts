@@ -15,6 +15,12 @@ const CATEGORY_KEYWORDS: Record<NewsCategory, string[]> = {
 };
 
 export function normaliseNewsCategory(tags: (string | null | undefined)[] = []): NewsCategory {
+  // A tag named exactly after a category ("Products", "Awards"…) decides it.
+  for (const tag of tags) {
+    const value = tag?.trim().toLowerCase();
+    const exact = NEWS_CATEGORIES.find((category) => category.toLowerCase() === value);
+    if (exact) return exact;
+  }
   for (const tag of tags) {
     const value = tag?.trim().toLowerCase();
     if (!value) continue;
