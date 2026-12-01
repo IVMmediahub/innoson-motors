@@ -1,7 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import { RichText } from "@payloadcms/richtext-lexical/react";
-import Logo from "@/components/layout/Logo";
 import ShareIcons from "./ShareIcons";
 import type { Article } from "./news-data";
 
@@ -78,11 +77,6 @@ export default function ArticleContent({ article, content }: Props) {
         <h1 className="text-[24px] font-semibold leading-[1.2] text-ivm-n900 md:text-[32px] xl:max-w-[900px] xl:text-[40px]">
           {article.title}
         </h1>
-
-        <div className="flex items-center gap-2.5">
-          <Logo className="h-6 w-10" />
-          <span className="text-[14px] leading-[1.4] text-ivm-n900">IVM Newsroom</span>
-        </div>
       </header>
 
       <div className="px-6 md:px-6 xl:px-8">
