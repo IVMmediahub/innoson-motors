@@ -18,7 +18,7 @@ import { useInView } from "./useInView";
  * them do, the tabs still render but the list isn't filtered.
  */
 
-const TABS = ["Sedans", "SUVs", "Pickups", "Buses", "Electric"] as const;
+const TABS = ["Sedans", "SUVs", "MPVs", "Pickups", "Buses", "Electric"] as const;
 type Tab = (typeof TABS)[number];
 
 interface CarModel {
@@ -42,8 +42,10 @@ function tabFor(v: unknown): Tab | undefined {
     | undefined;
   if (!raw) return undefined;
   const s = raw.toLowerCase();
-  if (s.includes("sedan")) return "Sedans";
+  // Admin categories are CARS, SUVS, MPV, PICKUP, BUSES and ELECTRIC.
+  if (s.includes("sedan") || s.startsWith("car")) return "Sedans";
   if (s.includes("suv")) return "SUVs";
+  if (s.includes("mpv")) return "MPVs";
   if (s.includes("pick")) return "Pickups";
   if (s.includes("bus")) return "Buses";
   if (s.includes("electric") || s === "ev") return "Electric";
@@ -82,6 +84,8 @@ export default function CarModelShowcase({
   const count = Math.max(models.length, 1);
   const model = models[Math.min(index, models.length - 1)] ?? all[0];
   const progress = `${((Math.min(index, count - 1) + 1) / count) * 100}%`;
+
+  const canSlide = models.length > 1;
 
   const goPrev = () => setIndex((i) => (i - 1 + count) % count);
   const goNext = () => setIndex((i) => (i + 1) % count);
@@ -178,12 +182,16 @@ export default function CarModelShowcase({
             />
           </div>
 
-          <button type="button" aria-label="Previous model" onClick={goPrev} className={`${arrow} -left-3 lg:-left-4`}>
-            <Chevron dir="left" className="size-[18px] lg:size-5" />
-          </button>
-          <button type="button" aria-label="Next model" onClick={goNext} className={`${arrow} -right-3 lg:-right-4`}>
-            <Chevron dir="right" className="size-[18px] lg:size-5" />
-          </button>
+          {canSlide && (
+            <>
+              <button type="button" aria-label="Previous model" onClick={goPrev} className={`${arrow} -left-3 lg:-left-4`}>
+                <Chevron dir="left" className="size-[18px] lg:size-5" />
+              </button>
+              <button type="button" aria-label="Next model" onClick={goNext} className={`${arrow} -right-3 lg:-right-4`}>
+                <Chevron dir="right" className="size-[18px] lg:size-5" />
+              </button>
+            </>
+          )}
         </div>
 
         <h3
@@ -211,7 +219,8 @@ export default function CarModelShowcase({
             type="button"
             aria-label="Previous model"
             onClick={goPrev}
-            className="flex size-9 shrink-0 items-center justify-center rounded-full bg-white text-ivm-ink"
+            disabled={!canSlide}
+            className="flex size-9 shrink-0 disabled:invisible items-center justify-center rounded-full bg-white text-ivm-ink"
           >
             <Chevron dir="left" className="size-4" />
           </button>
@@ -222,7 +231,8 @@ export default function CarModelShowcase({
             type="button"
             aria-label="Next model"
             onClick={goNext}
-            className="flex size-9 shrink-0 items-center justify-center rounded-full bg-white text-ivm-ink"
+            disabled={!canSlide}
+            className="flex size-9 shrink-0 disabled:invisible items-center justify-center rounded-full bg-white text-ivm-ink"
           >
             <Chevron dir="right" className="size-4" />
           </button>

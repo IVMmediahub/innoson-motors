@@ -16,7 +16,7 @@ export const revalidate = 60;
 
 async function getFeatured() {
   try {
-    return modelsAsVehicleCards(await getFeaturedModels(6));
+    return modelsAsVehicleCards(await getFeaturedModels(12));
   } catch {
     return undefined;
   }
