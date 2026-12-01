@@ -1,4 +1,4 @@
-import Header from "@/components/layout/Header";
+import RevampNav from "@/components/revamp/RevampNav";
 import SimpleFooter from "@/components/layout/SimpleFooter";
 import Hero from "@/components/home/Hero";
 import SpecialOfferCard from "@/components/home/SpecialOfferCard";
@@ -29,8 +29,8 @@ export default async function HomePage() {
 
   return (
     <>
-      {/* Header floats over the hero (transparent until you scroll) */}
-      <Header overlay />
+      {/* Same header as every page: floats over the hero, turns solid on scroll */}
+      <RevampNav variant="transparent" />
       <main className="font-[family-name:var(--font-inter)]">
         <Hero {...hero} />
         {video.show && <VideoBanner videoSrc={video.videoUrl} poster={video.poster} />}
