@@ -93,6 +93,8 @@ export function absoluteUrl(href: string, base: string): string {
   try {
     const url = new URL(href.trim(), base);
     if (url.protocol === "http:") url.protocol = "https:";
+    // The old site only answers on www; bare-domain links hang or return 403.
+    if (url.hostname === "innosonvehicles.com") url.hostname = "www.innosonvehicles.com";
     return url.toString();
   } catch {
     return href.trim();
