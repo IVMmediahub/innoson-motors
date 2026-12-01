@@ -23,7 +23,6 @@ import { SiteSettings } from '@/globals/SiteSettings'
 import { HomePage } from '@/globals/HomePage'
 import { ensureHomePageSchema } from '@/lib/ensureHomePageSchema'
 import { cloudinaryAdapter } from '@/lib/cloudinaryStorage'
-import AdminDashboard from '@/components/admin/Dashboard'
 import sharp from 'sharp'
 
 const filename = fileURLToPath(import.meta.url)
@@ -79,7 +78,8 @@ export default buildConfig({
       icons: [{ rel: 'icon', url: '/favicon.ico' }],
     },
     components: {
-      beforeDashboard: [AdminDashboard as never],
+      // Payload loads admin components by path; run `pnpm generate:importmap` after changing these.
+      beforeDashboard: ['@/components/admin/Dashboard#default'],
     },
   },
   sharp,
