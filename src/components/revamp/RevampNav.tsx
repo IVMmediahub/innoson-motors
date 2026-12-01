@@ -148,7 +148,7 @@ export default function RevampNav({ active, variant = "solid" }: Props) {
         {/* Mobile + tablet */}
         <div className="flex h-14 items-center justify-between px-5 md:h-16 md:px-6 lg:hidden">
           <Link href="/" aria-label="Innoson Vehicle Manufacturing home" className="block">
-            <Logo className="h-7 w-[47px]" />
+            <Logo className="h-[35px] w-[59px]" />
           </Link>
           <button
             type="button"
@@ -179,7 +179,7 @@ export default function RevampNav({ active, variant = "solid" }: Props) {
         >
           <div className="flex h-14 shrink-0 items-center justify-between border-b border-ivm-n100 px-5 md:h-16 md:px-6">
             <Link href="/" onClick={() => setMenuOpen(false)} aria-label="Home" className="block">
-              <Logo className="h-7 w-[47px]" />
+              <Logo className="h-[35px] w-[59px]" />
             </Link>
             <button
               type="button"
