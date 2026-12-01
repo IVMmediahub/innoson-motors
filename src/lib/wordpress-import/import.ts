@@ -63,8 +63,9 @@ async function fetchWithTimeout(url: string, ms: number): Promise<Response> {
   }
 }
 
-async function fetchPosts(page: number, perPage: number) {
-  const url = `${WORDPRESS_SITE}/wp-json/wp/v2/posts?per_page=${perPage}&page=${page}&orderby=date&order=desc&_embed=wp:featuredmedia,wp:term`;
+async function fetchPosts(page: number, perPage: number, slug?: string) {
+  const filter = slug ? `slug=${encodeURIComponent(slug)}` : `per_page=${perPage}&page=${page}`;
+  const url = `${WORDPRESS_SITE}/wp-json/wp/v2/posts?${filter}&orderby=date&order=desc&_embed=wp:featuredmedia,wp:term`;
   const res = await fetchWithTimeout(url, 30_000);
   if (!res.ok) {
     throw new Error(`WordPress returned ${res.status} for page ${page}`);
@@ -76,8 +77,16 @@ async function fetchPosts(page: number, perPage: number) {
   };
 }
 
+/**
+ * Media filename for an image URL. WordPress reuses names like "download.jpeg"
+ * across months, so the upload year and month are kept in the name
+ * (wp-content/uploads/2017/05/dicon.jpg → wp-2017-05-dicon.jpg).
+ */
 function fileNameFrom(url: string, contentType: string): string {
-  const raw = decodeURIComponent(new URL(url).pathname.split("/").pop() || "image");
+  const path = new URL(url).pathname;
+  const month = path.match(/\/uploads\/(\d{4})\/(\d{2})\//);
+  const last = decodeURIComponent(path.split("/").pop() || "image");
+  const raw = month ? `wp-${month[1]}-${month[2]}-${last}` : last;
   const safe = raw.replace(/[^\w.-]+/g, "-").replace(/-+/g, "-");
   if (/\.[a-z0-9]{2,5}$/i.test(safe)) return safe;
   const ext = contentType.split("/")[1]?.split(";")[0] || "jpg";
@@ -94,7 +103,29 @@ async function uploadImage(
   const cached = cache.get(src);
   if (cached !== undefined) return cached;
 
-  const res = await fetchWithTimeout(src, 45_000);
+  // Reuse a copy uploaded by an earlier run instead of uploading it twice.
+  const urlName = fileNameFrom(src, "");
+  if (/\.[a-z0-9]{2,5}$/i.test(urlName)) {
+    const existing = await payload.find({
+      collection: "media",
+      where: { filename: { equals: urlName } },
+      limit: 1,
+      depth: 0,
+      overrideAccess: true,
+    });
+    if (existing.docs[0]) {
+      cache.set(src, existing.docs[0].id);
+      return existing.docs[0].id;
+    }
+  }
+
+  // The old site can be slow to send large photos.
+  let res: Response;
+  try {
+    res = await fetchWithTimeout(src, 120_000);
+  } catch (err) {
+    throw new Error(`${(err as Error).name === "AbortError" ? "timed out" : (err as Error).message}: ${src}`);
+  }
   if (!res.ok) throw new Error(`${res.status} ${src}`);
   const contentType = res.headers.get("content-type") ?? "";
   if (!contentType.startsWith("image/")) throw new Error(`not an image: ${src}`);
@@ -139,7 +170,12 @@ async function tagIdsFor(payload: Payload, names: string[]): Promise<(number | s
   return ids;
 }
 
-async function importPost(payload: Payload, post: WpPost, dryRun: boolean): Promise<ImportResult> {
+async function importPost(
+  payload: Payload,
+  post: WpPost,
+  dryRun: boolean,
+  replaceDraft: boolean,
+): Promise<ImportResult> {
   const title = htmlToText(post.title.rendered) || post.slug;
   const base: ImportResult = { wordpressId: post.id, slug: post.slug, title, status: "error" };
 
@@ -150,7 +186,16 @@ async function importPost(payload: Payload, post: WpPost, dryRun: boolean): Prom
     draft: true,
     overrideAccess: true,
   });
-  if (existing.docs[0]) return { ...base, status: "skipped-exists", postId: existing.docs[0].id };
+  const found = existing.docs[0] as { id: number | string; _status?: string } | undefined;
+  if (found) {
+    // Only an unpublished draft may be replaced; published posts are never touched.
+    if (!replaceDraft || found._status !== "draft") {
+      return { ...base, status: "skipped-exists", postId: found.id };
+    }
+    if (!dryRun) {
+      await payload.delete({ collection: "blog-posts", id: found.id, overrideAccess: true });
+    }
+  }
 
   const { state, images } = htmlToLexical(post.content.rendered, `${WORDPRESS_SITE}/`);
   const featured = post._embedded?.["wp:featuredmedia"]?.[0];
@@ -230,13 +275,19 @@ async function importPost(payload: Payload, post: WpPost, dryRun: boolean): Prom
  */
 export async function importWordPressPage(
   payload: Payload,
-  { page, perPage, dryRun }: { page: number; perPage: number; dryRun: boolean },
+  {
+    page,
+    perPage,
+    dryRun,
+    slug,
+    replaceDraft = false,
+  }: { page: number; perPage: number; dryRun: boolean; slug?: string; replaceDraft?: boolean },
 ): Promise<ImportPageResult> {
-  const { posts, total, totalPages } = await fetchPosts(page, perPage);
+  const { posts, total, totalPages } = await fetchPosts(page, perPage, slug);
   const results: ImportResult[] = [];
   for (const post of posts) {
     try {
-      results.push(await importPost(payload, post, dryRun));
+      results.push(await importPost(payload, post, dryRun, replaceDraft));
     } catch (err) {
       results.push({
         wordpressId: post.id,
