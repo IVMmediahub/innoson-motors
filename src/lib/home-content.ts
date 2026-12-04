@@ -14,12 +14,30 @@ export interface HomeLink {
   href: string
 }
 
+/** Which part of a photo stays in view when the screen crops it. */
+export type HeroFocus = 'center' | 'top' | 'bottom' | 'left' | 'right'
+
+export const HERO_FOCUS_POSITION: Record<HeroFocus, string> = {
+  center: '50% 50%',
+  top: '50% 0%',
+  bottom: '50% 100%',
+  left: '0% 50%',
+  right: '100% 50%',
+}
+
 export interface HomeHeroSlide {
   id: string
+  /** Landscape photo for computers, laptops and phones turned sideways */
   image: string
+  /** Optional portrait photo for phones and tablets held upright */
+  mobileImage?: string
   alt: string
   eyebrow: string
   title: string
+  /** Crop focus on wide screens */
+  focus?: HeroFocus
+  /** Crop focus on upright screens */
+  mobileFocus?: HeroFocus
 }
 
 export interface HomeStat {
