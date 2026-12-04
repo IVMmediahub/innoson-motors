@@ -308,9 +308,17 @@ export interface Model {
       }[]
     | null;
   /**
-   * Main hero/banner image for the model page.
+   * Use "Studio cut-out" with a transparent PNG of the car (no background). Use "Full-screen photo" for an outdoor or dark photo.
+   */
+  heroStyle?: ('photo' | 'studio') | null;
+  /**
+   * Full-screen photo: a wide landscape photo, ideally 2560 × 1440. Studio cut-out: a transparent PNG of the car, about 2000 px wide.
    */
   heroImage?: (number | null) | Media;
+  /**
+   * Optional, full-screen photo layout only. A tall photo, ideally 1080 × 1920, with the car in the upper half (the text sits at the bottom). Leave empty to use the hero image on phones too.
+   */
+  heroImageMobile?: (number | null) | Media;
   /**
    * Array order = display order on the model page.
    */
@@ -732,7 +740,9 @@ export interface ModelsSelect<T extends boolean = true> {
         order?: T;
         id?: T;
       };
+  heroStyle?: T;
   heroImage?: T;
+  heroImageMobile?: T;
   gallery?:
     | T
     | {

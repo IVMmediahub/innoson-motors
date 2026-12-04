@@ -47,6 +47,8 @@ export interface ModelListItemDTO {
 }
 
 export interface ModelDetailDTO extends ModelListItemDTO {
+  heroStyle: 'photo' | 'studio'
+  heroImageMobile?: MediaDTO | null
   description?: unknown
   design?: unknown
   technology?: unknown

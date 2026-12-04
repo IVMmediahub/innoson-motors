@@ -6,10 +6,21 @@ export type DetailSpec = { label: string; value: string };
 export type DetailColour = { name: string; hex: string; image?: string | null };
 export type DetailPhoto = { image: string; caption: string };
 
+/** "dark": white text over a darkened photo. "light": dark text on white, for studio photos. */
+export type DetailTone = "dark" | "light";
+
 export type DetailGallery = {
   eyebrow: string;
   heading: string;
+  /** Wide image for computers (and phones too when there is no mobile image) */
   featuredImage: string;
+  /** Optional portrait image for upright phones and tablets */
+  featuredImageMobile?: string;
+  /** CSS object-position for the featured image on upright screens */
+  featuredMobileFocus?: string;
+  tone: DetailTone;
+  /** Portrait cards suit close-up studio shots; landscape cards suit wide photos */
+  photoShape: "landscape" | "portrait";
   photos: DetailPhoto[];
 };
 
@@ -19,6 +30,8 @@ export type VehicleDetailContent = {
   description: string;
   heroStats: DetailStat[];
   heroImage: string;
+  heroImageMobile?: string;
+  heroStyle: "photo" | "studio";
   colourPreview: string;
   colours: DetailColour[];
   overviewHeading: string;
@@ -36,18 +49,31 @@ export type VehicleDetailContent = {
 };
 
 /** Figma "Vehicle Detail (IVM Caris)" copy, used verbatim for the Caris. */
+/** Caris studio photography (public/images/caris), used wherever the admin leaves a slot empty. */
+const CARIS_PHOTOS = {
+  hero: "/images/caris/caris-hero-studio.png",
+  exteriorWide: "/images/caris/caris-exterior-front-wide.jpg",
+  headlight: "/images/caris/caris-headlight.jpg",
+  rear: "/images/caris/caris-rear.jpg",
+  tailLight: "/images/caris/caris-tail-light.jpg",
+  dashboard: "/images/caris/caris-dashboard.jpg",
+  seats: "/images/caris/caris-seats.jpg",
+  console: "/images/caris/caris-console.jpg",
+};
+
 const CARIS = {
   eyebrow: "Sedan · Bold and elegant",
-  description:
-    "The beauty you want in a car, and the strength you need to keep enjoying it.",
+  description: "Long-journey experience with short commute convenience.",
   heroStats: [
     { value: '2.0L', label: "Petrol engine" },
     { value: '10"', label: "Multimedia display" },
     { value: "R17", label: "205/50 tyres" },
   ],
   overviewHeading: "Sleek, sporty, modern sedan.",
-  overviewBody:
-    "IVM Caris is one of our forays into future car design. Its sleek look gives you the comfort, sophistication and experience you want in a modern car — the beauty you want to explore, and the strength you need to keep enjoying it.",
+  overviewBody: [
+    "IVM Caris is a premium sedan designed for long journeys and daily commuting.",
+    "It is one of our forays into future car design. Its sleek look gives you the comfort, sophistication and experience you want in a modern car — the beauty you want to explore, and the strength you need to keep enjoying it.",
+  ],
   colours: [
     { name: "Black", hex: "#141417" },
     { name: "Silver", hex: "#BFC2C7" },
@@ -177,6 +203,17 @@ function shortValue(value: string | undefined, fallback: string): string {
 }
 
 /**
+ * Which hero layout a model page uses. Without an admin hero image the Caris shows its
+ * studio cut-out, which needs the studio layout. Shared with the page so the navigation
+ * bar can switch to its solid style over the light studio hero.
+ */
+export function heroStyleFor(model: Pick<ModelDetailDTO, "slug" | "heroStyle" | "heroImage" | "gallery">): "photo" | "studio" {
+  const adminHero = model.heroImage?.url ?? model.gallery?.[0]?.image?.url;
+  if (!adminHero && model.slug === "caris") return "studio";
+  return model.heroStyle ?? "photo";
+}
+
+/**
  * Maps a Payload model onto the vehicle-detail design. The Caris is the
  * reference design, so it always uses the Figma copy; every other model is
  * filled from its CMS content with the same set of sections.
@@ -303,30 +340,43 @@ export function buildVehicleDetail(model: ModelDetailDTO): VehicleDetailContent 
   const galleryImage = (index: number): string | undefined =>
     gallery[index]?.image?.url;
 
-  const heroImage =
-    model.heroImage?.url ?? galleryImage(0) ?? "/images/hero-caris.png";
+  const adminHero = model.heroImage?.url ?? galleryImage(0);
+  const heroImage = adminHero ?? (isCaris ? CARIS_PHOTOS.hero : "/images/hero-caris.png");
+  const heroStyle = heroStyleFor(model);
+  const heroImageMobile =
+    heroStyle === "photo" && model.heroImage?.url ? model.heroImageMobile?.url : undefined;
 
-  const exteriorFeatured = galleryImage(1) ?? "/images/exterior-hero.png";
-  const exteriorPhotos = [
-    {
-      image: galleryImage(2) ?? "/images/exterior-detail-1.png",
-      caption: gallery[2]?.caption ?? "Front design",
-    },
-    {
-      image: galleryImage(3) ?? "/images/exterior-detail-2.png",
-      caption: gallery[3]?.caption ?? "Rear design",
-    },
-  ];
+  // The Caris has its own studio photography; other models fall back to the generic set.
+  const exteriorFeatured =
+    galleryImage(1) ?? (isCaris ? CARIS_PHOTOS.exteriorWide : "/images/exterior-hero.png");
+  const exteriorIsStudio = isCaris && !galleryImage(1);
+  const exteriorPhotos: DetailPhoto[] = isCaris
+    ? [
+        { image: galleryImage(2) ?? CARIS_PHOTOS.headlight, caption: gallery[2]?.caption ?? "LED headlights" },
+        { image: galleryImage(3) ?? CARIS_PHOTOS.rear, caption: gallery[3]?.caption ?? "Rear design" },
+        { image: CARIS_PHOTOS.tailLight, caption: "Signature tail lights" },
+      ]
+    : [
+        {
+          image: galleryImage(2) ?? "/images/exterior-detail-1.png",
+          caption: gallery[2]?.caption ?? "Front design",
+        },
+        {
+          image: galleryImage(3) ?? "/images/exterior-detail-2.png",
+          caption: gallery[3]?.caption ?? "Rear design",
+        },
+      ];
 
-  const interiorFeatured = galleryImage(4) ?? "/images/interior-hero.jpg";
-  const interiorPhotos = [
+  const interiorFeatured =
+    galleryImage(4) ?? (isCaris ? CARIS_PHOTOS.dashboard : "/images/interior-hero.jpg");
+  const interiorPhotos: DetailPhoto[] = [
     {
-      image: galleryImage(5) ?? "/images/interior-detail-1.png",
-      caption: gallery[5]?.caption ?? "Comfortable seating",
+      image: galleryImage(5) ?? (isCaris ? CARIS_PHOTOS.seats : "/images/interior-detail-1.png"),
+      caption: gallery[5]?.caption ?? (isCaris ? "Air-conditioned leather seats" : "Comfortable seating"),
     },
     {
-      image: galleryImage(6) ?? "/images/interior-detail-2.png",
-      caption: gallery[6]?.caption ?? "Intuitive controls",
+      image: galleryImage(6) ?? (isCaris ? CARIS_PHOTOS.console : "/images/interior-detail-2.png"),
+      caption: gallery[6]?.caption ?? (isCaris ? "10-inch multimedia and controls" : "Intuitive controls"),
     },
   ];
 
@@ -344,6 +394,8 @@ export function buildVehicleDetail(model: ModelDetailDTO): VehicleDetailContent 
     description,
     heroStats,
     heroImage,
+    heroImageMobile,
+    heroStyle,
     colourPreview: isCaris ? "/images/vehicle-card-sedan.png" : "/images/vehicle-card-suv.png",
     colours,
     overviewHeading: isCaris
@@ -352,7 +404,7 @@ export function buildVehicleDetail(model: ModelDetailDTO): VehicleDetailContent 
         ? `${tagline}.`
         : `${name} at a glance.`,
     overviewBody: isCaris
-      ? [CARIS.overviewBody]
+      ? CARIS.overviewBody
       : descriptionPlain.length > 0
         ? descriptionPlain
         : [description],
@@ -364,12 +416,18 @@ export function buildVehicleDetail(model: ModelDetailDTO): VehicleDetailContent 
       eyebrow: "Exterior design",
       heading: "The bold experience.",
       featuredImage: exteriorFeatured,
+      tone: exteriorIsStudio ? "light" : "dark",
+      photoShape: isCaris ? "portrait" : "landscape",
       photos: exteriorPhotos,
     },
     interior: {
       eyebrow: "Interior design",
       heading: "Thoughtful details, all around you.",
       featuredImage: interiorFeatured,
+      // The dashboard photo keeps the steering wheel and screen in view on phones
+      featuredMobileFocus: isCaris && !galleryImage(4) ? "32% 50%" : undefined,
+      tone: "dark",
+      photoShape: isCaris ? "portrait" : "landscape",
       photos: interiorPhotos,
     },
     video: {

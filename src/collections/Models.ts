@@ -105,10 +105,39 @@ export const Models: CollectionConfig = {
       ],
     },
     {
+      name: 'heroStyle',
+      label: 'Hero layout',
+      type: 'select',
+      defaultValue: 'photo',
+      options: [
+        { label: 'Full-screen photo (white text over a dark photo)', value: 'photo' },
+        { label: 'Studio cut-out (car on a light background, dark text)', value: 'studio' },
+      ],
+      admin: {
+        description:
+          'Use "Studio cut-out" with a transparent PNG of the car (no background). Use "Full-screen photo" for an outdoor or dark photo.',
+      },
+    },
+    {
       name: 'heroImage',
+      label: 'Hero image',
       type: 'upload',
       relationTo: 'media',
-      admin: { description: 'Main hero/banner image for the model page.' },
+      admin: {
+        description:
+          'Full-screen photo: a wide landscape photo, ideally 2560 × 1440. Studio cut-out: a transparent PNG of the car, about 2000 px wide.',
+      },
+    },
+    {
+      name: 'heroImageMobile',
+      label: 'Hero image for phones (portrait)',
+      type: 'upload',
+      relationTo: 'media',
+      admin: {
+        condition: (_, siblingData) => siblingData?.heroStyle !== 'studio',
+        description:
+          'Optional, full-screen photo layout only. A tall photo, ideally 1080 × 1920, with the car in the upper half (the text sits at the bottom). Leave empty to use the hero image on phones too.',
+      },
     },
     {
       name: 'gallery',

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import GetQuoteModal from "@/components/GetQuoteModal";
+import ResponsivePhoto from "./ResponsivePhoto";
 import type { ModelDetailDTO } from "@/types/dto";
 import {
   buildVehicleDetail,
@@ -91,14 +92,17 @@ export default function VehicleDetailPage({ model }: { model: ModelDetailDTO }) 
     <div className="relative bg-white font-[family-name:var(--font-ivm-inter)] text-ivm-n900">
       <div>
         {/* ---------------------------------------------------------------- Hero */}
+        {content.heroStyle === "studio" ? (
+          <StudioHero content={content} onOrder={openQuote} />
+        ) : (
         <section className="relative flex h-[680px] w-full flex-col justify-end overflow-clip bg-[#0a0d12] pb-7 lg:h-[820px] lg:pb-[72px]">
           <div className="ivm-hero-media absolute inset-0" aria-hidden="true">
-            <Image
+            <ResponsivePhoto
               src={content.heroImage}
+              mobileSrc={content.heroImageMobile}
               alt=""
-              fill
-              priority
               sizes="100vw"
+              priority
               className="object-cover"
             />
           </div>
@@ -188,6 +192,7 @@ export default function VehicleDetailPage({ model }: { model: ModelDetailDTO }) 
             </div>
           </div>
         </section>
+        )}
 
         {/* ------------------------------------------------------- Section nav */}
         <div className="sticky top-14 z-40 h-[52px] w-full border-b border-ivm-n100 bg-white md:top-16 lg:top-14 lg:h-[60px]">
@@ -538,56 +543,192 @@ function SpecList({ specs }: { specs: DetailSpec[] }) {
   );
 }
 
+/**
+ * Studio hero: a transparent cut-out of the car on a light background with dark text
+ * (the Caris banner design). Text on top and the car below on phones; text left and
+ * the car on a light-blue panel on the right on desktop.
+ */
+function StudioHero({ content, onOrder }: { content: VehicleDetailContent; onOrder: () => void }) {
+  return (
+    <section className="relative overflow-clip bg-white">
+      <div className="absolute inset-y-0 right-0 hidden w-[37%] bg-[#dcedfd] lg:block" aria-hidden="true" />
+
+      <div className="relative mx-auto grid w-full max-w-[1440px] grid-cols-1 px-4 pb-10 pt-8 lg:min-h-[640px] lg:grid-cols-[minmax(0,9fr)_minmax(0,15fr)] lg:grid-rows-[1fr_auto] lg:gap-x-6 lg:px-24 lg:pb-20 lg:pt-20">
+        <div className="flex flex-col items-start gap-3 lg:gap-4 lg:self-end">
+          <p
+            className="ivm-rise text-[12px] font-semibold uppercase leading-[15px] tracking-[0.12em] text-ivm-blue"
+            style={motion(0.1)}
+          >
+            {content.eyebrow}
+          </p>
+          <h1
+            className="ivm-rise text-[32px] font-semibold leading-[1.15] text-ivm-n900 lg:text-[56px] lg:leading-[1.1]"
+            style={motion(0.2)}
+          >
+            {content.name}
+          </h1>
+          <p
+            className="ivm-rise max-w-[480px] text-[18px] font-medium leading-[1.35] text-ivm-n900 lg:text-[24px]"
+            style={motion(0.3)}
+          >
+            {content.description}
+          </p>
+        </div>
+
+        <div className="ivm-rise relative -mx-4 mt-6 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:-mr-10 lg:ml-0 lg:mt-0 lg:self-center" style={motion(0.25, 24)}>
+          {/* Light-blue band behind the car on phones and tablets */}
+          <div className="absolute inset-x-0 bottom-0 top-[38%] bg-[#dcedfd] lg:hidden" aria-hidden="true" />
+          <div className="relative mx-auto aspect-[2.09/1] w-full max-w-[760px] lg:max-w-none">
+            <Image
+              src={content.heroImage}
+              alt={content.name}
+              fill
+              preload
+              sizes="(min-width: 1024px) 58vw, 100vw"
+              className="object-contain object-bottom"
+            />
+          </div>
+        </div>
+
+        <div className="ivm-rise mt-6 flex flex-col gap-4 lg:col-start-1 lg:row-start-2 lg:mt-8 lg:gap-6" style={motion(0.4)}>
+          <div className="flex w-full items-start gap-6 lg:gap-12">
+            {content.heroStats.map((stat) => (
+              <div key={stat.label} className="flex flex-col items-start gap-[2px]">
+                <p className="text-[24px] font-semibold leading-[1.2] text-ivm-n900 lg:text-[32px]">{stat.value}</p>
+                <p className="text-[12px] leading-[1.4] text-ivm-n600 lg:text-[14px]">{stat.label}</p>
+              </div>
+            ))}
+          </div>
+          <div className="flex w-full flex-col gap-[10px] lg:w-auto lg:flex-row lg:gap-4">
+            <button
+              type="button"
+              onClick={onOrder}
+              className="flex h-11 w-full items-center justify-center rounded-[4px] bg-ivm-blue text-[14px] font-semibold leading-[1.4] text-white transition-opacity hover:opacity-90 lg:h-10 lg:w-[200px]"
+            >
+              Order Now
+            </button>
+            <Link
+              href="/book-a-test-drive"
+              className="flex h-11 w-full items-center justify-center rounded-[4px] border border-ivm-n200 bg-white text-[14px] font-semibold leading-[1.4] text-ivm-n900 transition-colors hover:bg-ivm-n50 lg:h-10 lg:w-[200px]"
+            >
+              Book a Test Drive
+            </Link>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function GallerySection({ id, gallery }: { id: SectionId; gallery: DetailGallery }) {
+  const light = gallery.tone === "light";
+  const portrait = gallery.photoShape === "portrait";
+  const focusStyle = {
+    "--focus-m": gallery.featuredMobileFocus ?? "50% 50%",
+  } as React.CSSProperties;
+
   return (
     <section
       id={id}
       className="mx-auto flex w-full max-w-[1440px] scroll-mt-[116px] flex-col gap-4 px-4 pt-16 lg:gap-6 lg:px-8 lg:pt-28"
     >
-      <div className="relative flex h-[360px] w-full flex-col justify-end overflow-hidden rounded-xl px-5 pb-6 lg:h-[680px] lg:px-16 lg:pb-16">
-        <Image
-          src={gallery.featuredImage}
-          alt=""
-          fill
-          sizes="(min-width: 1024px) 1376px, 100vw"
-          className="object-cover"
-        />
-        <div
-          className="absolute inset-0"
-          style={{
-            backgroundImage:
-              "linear-gradient(180deg, rgba(0,0,0,0) 40%, rgba(0,0,0,0.78) 100%)",
-          }}
-          aria-hidden="true"
-        />
-        <div className="relative z-10 flex flex-col gap-2 lg:gap-3">
-          <p className="text-[12px] font-semibold uppercase leading-[15px] tracking-[0.12em] text-white">
-            {gallery.eyebrow}
-          </p>
-          <h2 className="text-[32px] font-semibold leading-[1.2] text-white lg:text-[48px]">
-            {gallery.heading}
-          </h2>
+      {light ? (
+        <>
+          {/* Studio photos: heading above, the photo on white below */}
+          <div className="flex flex-col gap-2 lg:gap-3">
+            <p className="text-[12px] font-semibold uppercase leading-[15px] tracking-[0.12em] text-ivm-blue">
+              {gallery.eyebrow}
+            </p>
+            <h2 className="text-[32px] font-semibold leading-[1.2] text-ivm-n900 lg:text-[48px]">
+              {gallery.heading}
+            </h2>
+          </div>
+          <div className="relative aspect-[16/9] w-full overflow-hidden rounded-xl bg-white lg:landscape:aspect-auto lg:landscape:h-[640px]">
+            <ResponsivePhoto
+              src={gallery.featuredImage}
+              mobileSrc={gallery.featuredImageMobile}
+              alt=""
+              sizes="(min-width: 1024px) 1376px, 100vw"
+              className="object-contain"
+            />
+          </div>
+        </>
+      ) : (
+        <div className="relative flex h-[360px] w-full flex-col justify-end overflow-hidden rounded-xl px-5 pb-6 lg:h-[680px] lg:px-16 lg:pb-16">
+          <ResponsivePhoto
+            src={gallery.featuredImage}
+            mobileSrc={gallery.featuredImageMobile}
+            alt=""
+            sizes="(min-width: 1024px) 1376px, 100vw"
+            className="object-cover object-[var(--focus-m)] landscape:object-center"
+            style={focusStyle}
+          />
+          <div
+            className="absolute inset-0"
+            style={{
+              backgroundImage:
+                "linear-gradient(180deg, rgba(0,0,0,0) 40%, rgba(0,0,0,0.78) 100%)",
+            }}
+            aria-hidden="true"
+          />
+          <div className="relative z-10 flex flex-col gap-2 lg:gap-3">
+            <p className="text-[12px] font-semibold uppercase leading-[15px] tracking-[0.12em] text-white">
+              {gallery.eyebrow}
+            </p>
+            <h2 className="text-[32px] font-semibold leading-[1.2] text-white lg:text-[48px]">
+              {gallery.heading}
+            </h2>
+          </div>
         </div>
-      </div>
+      )}
 
-      <div className="flex flex-col gap-4 lg:flex-row lg:gap-8">
-        {gallery.photos.map((photo, index) => (
-          <figure key={`${photo.caption}-${index}`} className="flex flex-col gap-3 lg:flex-1 lg:gap-4">
-            <div className="relative h-[220px] w-full overflow-hidden rounded-xl lg:h-[400px]">
-              <Image
-                src={photo.image}
-                alt={photo.caption}
-                fill
-                sizes="(min-width: 1024px) 672px, 100vw"
-                className="object-cover"
-              />
-            </div>
-            <figcaption className="text-[24px] font-semibold leading-[1.2] text-ivm-n900">
-              {photo.caption}
-            </figcaption>
-          </figure>
-        ))}
-      </div>
+      {portrait ? (
+        <div
+          className={`grid grid-cols-1 gap-6 sm:grid-cols-2 lg:gap-8 ${
+            gallery.photos.length >= 3 ? "lg:grid-cols-3" : "lg:grid-cols-2"
+          }`}
+        >
+          {gallery.photos.map((photo, index) => (
+            <figure key={`${photo.caption}-${index}`} className="flex flex-col gap-3 lg:gap-4">
+              <div className="relative aspect-[4/5] w-full overflow-hidden rounded-xl bg-white ring-1 ring-ivm-n100">
+                <Image
+                  src={photo.image}
+                  alt={photo.caption}
+                  fill
+                  sizes={
+                    gallery.photos.length >= 3
+                      ? "(min-width: 1024px) 440px, (min-width: 640px) 50vw, 100vw"
+                      : "(min-width: 1024px) 672px, (min-width: 640px) 50vw, 100vw"
+                  }
+                  className="object-cover"
+                />
+              </div>
+              <figcaption className="text-[20px] font-semibold leading-[1.2] text-ivm-n900 lg:text-[24px]">
+                {photo.caption}
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+      ) : (
+        <div className="flex flex-col gap-4 lg:flex-row lg:gap-8">
+          {gallery.photos.map((photo, index) => (
+            <figure key={`${photo.caption}-${index}`} className="flex flex-col gap-3 lg:flex-1 lg:gap-4">
+              <div className="relative h-[220px] w-full overflow-hidden rounded-xl lg:h-[400px]">
+                <Image
+                  src={photo.image}
+                  alt={photo.caption}
+                  fill
+                  sizes="(min-width: 1024px) 672px, 100vw"
+                  className="object-cover"
+                />
+              </div>
+              <figcaption className="text-[24px] font-semibold leading-[1.2] text-ivm-n900">
+                {photo.caption}
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+      )}
     </section>
   );
 }
