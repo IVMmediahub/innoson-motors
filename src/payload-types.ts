@@ -938,9 +938,18 @@ export interface HomePage {
           eyebrow: string;
           title: string;
           /**
-           * Wide landscape photo, at least 1920px wide. Leave empty to keep the current photo.
+           * Shown on computers, laptops and sideways phones. Use a wide photo, ideally 2560 × 1440 (16:9), at least 1920 px wide. Leave empty to keep the current photo.
            */
           image?: (number | null) | Media;
+          /**
+           * Shown on phones and tablets held upright. Use a tall photo, ideally 1080 × 1920 (9:16) or 1080 × 1350 (4:5), with the car in the lower half so the headline has sky behind it. Leave empty to use the desktop photo on phones too.
+           */
+          mobileImage?: (number | null) | Media;
+          focus?: ('center' | 'top' | 'bottom' | 'left' | 'right') | null;
+          /**
+           * Useful when there is no mobile photo: pick the side of the desktop photo where the car is.
+           */
+          mobileFocus?: ('center' | 'top' | 'bottom' | 'left' | 'right') | null;
           alt?: string | null;
           id?: string | null;
         }[]
@@ -1237,6 +1246,9 @@ export interface HomePageSelect<T extends boolean = true> {
               eyebrow?: T;
               title?: T;
               image?: T;
+              mobileImage?: T;
+              focus?: T;
+              mobileFocus?: T;
               alt?: T;
               id?: T;
             };

@@ -4,6 +4,7 @@ import { toMediaDTO } from '@/lib/mappers'
 import {
   HOME_DEFAULTS as D,
   type HomeAppIcon,
+  type HeroFocus,
   type HomeContent,
   type HomeLink,
 } from '@/lib/home-content'
@@ -33,6 +34,8 @@ const link = (v: unknown, fallback: HomeLink): HomeLink => {
 const rows = (v: unknown): Obj[] => (Array.isArray(v) ? v.map(obj) : [])
 
 const ICONS: HomeAppIcon[] = ['service', 'warranty', 'manual', 'dealer']
+const FOCUS: HeroFocus[] = ['center', 'top', 'bottom', 'left', 'right']
+const focus = (v: unknown): HeroFocus => (FOCUS.includes(v as HeroFocus) ? (v as HeroFocus) : 'center')
 
 /** Turns the saved "Homepage" global into HomeContent, filling every gap from the defaults. */
 export function toHomeContent(doc: unknown): HomeContent {
@@ -54,7 +57,10 @@ export function toHomeContent(doc: unknown): HomeContent {
         eyebrow: optionalText(s.eyebrow, def.eyebrow),
         title: text(s.title, ''),
         image: img(s.image, def.image),
+        mobileImage: toMediaDTO(s.mobileImage)?.url || undefined,
         alt: text(s.alt, toMediaDTO(s.image)?.alt || def.alt),
+        focus: focus(s.focus),
+        mobileFocus: focus(s.mobileFocus),
       }
     })
     .filter((s) => s.title)

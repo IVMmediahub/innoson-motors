@@ -13,6 +13,14 @@ import { HOME_DEFAULTS as D, type HomeLink } from '@/lib/home-content'
 
 const KEEP_DEFAULT_IMAGE = 'Leave empty to keep the current image.'
 
+const FOCUS_OPTIONS = [
+  { label: 'Centre', value: 'center' },
+  { label: 'Top', value: 'top' },
+  { label: 'Bottom', value: 'bottom' },
+  { label: 'Left', value: 'left' },
+  { label: 'Right', value: 'right' },
+]
+
 const show = (what: string): Field => ({
   name: 'show',
   type: 'checkbox',
@@ -91,7 +99,40 @@ export const HomePage: GlobalConfig = {
               fields: [
                 { name: 'eyebrow', label: 'Small text above the headline', type: 'text', required: true },
                 { name: 'title', label: 'Headline', type: 'text', required: true },
-                image('image', 'Background photo', 'Wide landscape photo, at least 1920px wide. Leave empty to keep the current photo.'),
+                image(
+                  'image',
+                  'Desktop photo (landscape)',
+                  'Shown on computers, laptops and sideways phones. Use a wide photo, ideally 2560 × 1440 (16:9), at least 1920 px wide. Leave empty to keep the current photo.',
+                ),
+                image(
+                  'mobileImage',
+                  'Mobile photo (portrait)',
+                  'Shown on phones and tablets held upright. Use a tall photo, ideally 1080 × 1920 (9:16) or 1080 × 1350 (4:5), with the car in the lower half so the headline has sky behind it. Leave empty to use the desktop photo on phones too.',
+                ),
+                {
+                  type: 'row',
+                  fields: [
+                    {
+                      name: 'focus',
+                      label: 'Desktop: keep in view when cropped',
+                      type: 'select',
+                      defaultValue: 'center',
+                      options: FOCUS_OPTIONS,
+                      admin: { width: '50%' },
+                    },
+                    {
+                      name: 'mobileFocus',
+                      label: 'Mobile: keep in view when cropped',
+                      type: 'select',
+                      defaultValue: 'center',
+                      options: FOCUS_OPTIONS,
+                      admin: {
+                        width: '50%',
+                        description: 'Useful when there is no mobile photo: pick the side of the desktop photo where the car is.',
+                      },
+                    },
+                  ],
+                },
                 { name: 'alt', label: 'Photo description (for screen readers and Google)', type: 'text' },
               ],
             },

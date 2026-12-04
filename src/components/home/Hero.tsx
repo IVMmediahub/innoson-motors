@@ -2,9 +2,9 @@
 
 import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
-import Image from "next/image";
+import Image, { getImageProps } from "next/image";
 import { Btn } from "./ui";
-import { HOME_DEFAULTS, type HomeContent } from "@/lib/home-content";
+import { HERO_FOCUS_POSITION, HOME_DEFAULTS, type HomeContent, type HomeHeroSlide } from "@/lib/home-content";
 
 /**
  * Hero carousel.
@@ -12,7 +12,53 @@ import { HOME_DEFAULTS, type HomeContent } from "@/lib/home-content";
  *
  * Slides, headlines, photos and buttons come from the admin (Content → Homepage → Top banner).
  * Defaults live in src/lib/home-content.ts.
+ *
+ * Each slide can have two photos: a landscape "desktop" photo and a portrait "mobile" photo.
+ * The browser downloads only the one that fits: the desktop photo when the screen is wider
+ * than it is tall, the mobile photo on upright phones and tablets.
  */
+
+const DESKTOP_MEDIA = "(orientation: landscape)";
+
+/** Full-bleed slide photo with art direction (see the Next.js image docs, "Art direction"). */
+function HeroPhoto({ slide, first }: { slide: HomeHeroSlide; first: boolean }) {
+  const focusStyle = {
+    "--hero-pos-m": HERO_FOCUS_POSITION[slide.mobileFocus ?? "center"],
+    "--hero-pos-d": HERO_FOCUS_POSITION[slide.focus ?? "center"],
+  } as CSSProperties;
+  const className = "object-cover object-[var(--hero-pos-m)] landscape:object-[var(--hero-pos-d)]";
+
+  if (!slide.mobileImage) {
+    return (
+      <Image
+        src={slide.image}
+        alt={slide.alt}
+        fill
+        sizes="100vw"
+        preload={first}
+        className={className}
+        style={focusStyle}
+      />
+    );
+  }
+
+  const common = { alt: slide.alt, fill: true, sizes: "100vw" } as const;
+  const { props: { srcSet: desktopSrcSet } } = getImageProps({ ...common, src: slide.image });
+  const { props: mobile } = getImageProps({ ...common, src: slide.mobileImage });
+  return (
+    <picture>
+      <source media={DESKTOP_MEDIA} srcSet={desktopSrcSet} sizes="100vw" />
+      <img
+        {...mobile}
+        alt={slide.alt}
+        loading={first ? "eager" : "lazy"}
+        fetchPriority={first ? "high" : undefined}
+        className={className}
+        style={{ ...mobile.style, ...focusStyle }}
+      />
+    </picture>
+  );
+}
 
 // The Figma motion timeline is 12 s long; one slide = one full loop.
 const AUTOPLAY_DELAY = 8000;
@@ -71,14 +117,7 @@ export default function Hero({
             }`}
           >
             <div className="hero-media absolute inset-0">
-              <Image
-                src={slide.image}
-                alt={slide.alt}
-                fill
-                priority={index === 0}
-                sizes="100vw"
-                className="object-cover"
-              />
+              <HeroPhoto slide={slide} first={index === 0} />
             </div>
 
             {/* Overlay + nav scrim (Figma "Overlay" / "Nav scrim") */}

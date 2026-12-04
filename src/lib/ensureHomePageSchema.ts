@@ -146,11 +146,44 @@ END
 $$;
 `
 
+/**
+ * Later additions to the Homepage global, applied in order. Each block checks for itself first,
+ * so it runs once per database and is a no-op afterwards.
+ *
+ * 2026-12: hero slides get a mobile (portrait) photo and crop-focus settings.
+ */
+const UPGRADES = [
+  `
+DO $$
+BEGIN
+  PERFORM pg_advisory_xact_lock(hashtext('innoson:home_page_schema'));
+  IF to_regclass('"payload"."home_page_hero_slides"') IS NOT NULL AND NOT EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_schema = 'payload' AND table_name = 'home_page_hero_slides' AND column_name = 'mobile_image_id'
+  ) THEN
+    IF to_regtype('"payload"."enum_home_page_hero_slides_focus"') IS NULL THEN
+      CREATE TYPE "payload"."enum_home_page_hero_slides_focus" AS ENUM('center', 'top', 'bottom', 'left', 'right');
+    END IF;
+    IF to_regtype('"payload"."enum_home_page_hero_slides_mobile_focus"') IS NULL THEN
+      CREATE TYPE "payload"."enum_home_page_hero_slides_mobile_focus" AS ENUM('center', 'top', 'bottom', 'left', 'right');
+    END IF;
+    ALTER TABLE "payload"."home_page_hero_slides" ADD COLUMN "mobile_image_id" integer;
+    ALTER TABLE "payload"."home_page_hero_slides" ADD COLUMN IF NOT EXISTS "focus" "payload"."enum_home_page_hero_slides_focus" DEFAULT 'center';
+    ALTER TABLE "payload"."home_page_hero_slides" ADD COLUMN IF NOT EXISTS "mobile_focus" "payload"."enum_home_page_hero_slides_mobile_focus" DEFAULT 'center';
+    ALTER TABLE "payload"."home_page_hero_slides" ADD CONSTRAINT "home_page_hero_slides_mobile_image_id_media_id_fk" FOREIGN KEY ("mobile_image_id") REFERENCES "payload"."media"("id") ON DELETE set null ON UPDATE no action;
+    CREATE INDEX IF NOT EXISTS "home_page_hero_slides_mobile_image_idx" ON "payload"."home_page_hero_slides" USING btree ("mobile_image_id");
+  END IF;
+END
+$$;
+`,
+]
+
 export async function ensureHomePageSchema(payload: Payload): Promise<void> {
   try {
     const db = payload.db as unknown as { drizzle?: { execute: (q: unknown) => Promise<unknown> } }
     if (!db.drizzle) return
     await db.drizzle.execute(sql.raw(CREATE_HOME_PAGE_SCHEMA))
+    for (const upgrade of UPGRADES) await db.drizzle.execute(sql.raw(upgrade))
   } catch (err) {
     payload.logger.error({ err, msg: '[home] Could not create the Homepage tables' })
   }
