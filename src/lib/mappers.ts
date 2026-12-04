@@ -70,6 +70,8 @@ export function toModelDetailDTO(doc: unknown): ModelDetailDTO {
   const base = toModelListItemDTO(doc)
   return {
     ...base,
+    heroStyle: d.heroStyle === 'studio' ? 'studio' : 'photo',
+    heroImageMobile: toMediaDTO(d.heroImageMobile),
     description: d.description ?? null,
     design: d.design ?? null,
     technology: d.technology ?? null,

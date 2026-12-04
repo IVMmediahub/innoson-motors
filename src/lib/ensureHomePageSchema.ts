@@ -150,7 +150,8 @@ $$;
  * Later additions to the Homepage global, applied in order. Each block checks for itself first,
  * so it runs once per database and is a no-op afterwards.
  *
- * 2026-12: hero slides get a mobile (portrait) photo and crop-focus settings.
+ * 2026-12: hero slides get a mobile (portrait) photo and crop-focus settings (homepage), and
+ * vehicles get a hero layout choice and a phone hero photo.
  */
 const UPGRADES = [
   `
@@ -172,6 +173,35 @@ BEGIN
     ALTER TABLE "payload"."home_page_hero_slides" ADD COLUMN IF NOT EXISTS "mobile_focus" "payload"."enum_home_page_hero_slides_mobile_focus" DEFAULT 'center';
     ALTER TABLE "payload"."home_page_hero_slides" ADD CONSTRAINT "home_page_hero_slides_mobile_image_id_media_id_fk" FOREIGN KEY ("mobile_image_id") REFERENCES "payload"."media"("id") ON DELETE set null ON UPDATE no action;
     CREATE INDEX IF NOT EXISTS "home_page_hero_slides_mobile_image_idx" ON "payload"."home_page_hero_slides" USING btree ("mobile_image_id");
+  END IF;
+END
+$$;
+`,
+  // 2026-12: vehicles get a "Hero layout" choice (photo / studio cut-out) and a phone hero photo.
+  `
+DO $$
+BEGIN
+  PERFORM pg_advisory_xact_lock(hashtext('innoson:home_page_schema'));
+  IF to_regclass('"payload"."models"') IS NOT NULL AND NOT EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_schema = 'payload' AND table_name = 'models' AND column_name = 'hero_style'
+  ) THEN
+    IF to_regtype('"payload"."enum_models_hero_style"') IS NULL THEN
+      CREATE TYPE "payload"."enum_models_hero_style" AS ENUM('photo', 'studio');
+    END IF;
+    IF to_regtype('"payload"."enum__models_v_version_hero_style"') IS NULL THEN
+      CREATE TYPE "payload"."enum__models_v_version_hero_style" AS ENUM('photo', 'studio');
+    END IF;
+    ALTER TABLE "payload"."models" ADD COLUMN "hero_style" "payload"."enum_models_hero_style" DEFAULT 'photo';
+    ALTER TABLE "payload"."models" ADD COLUMN IF NOT EXISTS "hero_image_mobile_id" integer;
+    ALTER TABLE "payload"."models" ADD CONSTRAINT "models_hero_image_mobile_id_media_id_fk" FOREIGN KEY ("hero_image_mobile_id") REFERENCES "payload"."media"("id") ON DELETE set null ON UPDATE no action;
+    CREATE INDEX IF NOT EXISTS "models_hero_image_mobile_idx" ON "payload"."models" USING btree ("hero_image_mobile_id");
+    IF to_regclass('"payload"."_models_v"') IS NOT NULL THEN
+      ALTER TABLE "payload"."_models_v" ADD COLUMN IF NOT EXISTS "version_hero_style" "payload"."enum__models_v_version_hero_style" DEFAULT 'photo';
+      ALTER TABLE "payload"."_models_v" ADD COLUMN IF NOT EXISTS "version_hero_image_mobile_id" integer;
+      ALTER TABLE "payload"."_models_v" ADD CONSTRAINT "_models_v_version_hero_image_mobile_id_media_id_fk" FOREIGN KEY ("version_hero_image_mobile_id") REFERENCES "payload"."media"("id") ON DELETE set null ON UPDATE no action;
+      CREATE INDEX IF NOT EXISTS "_models_v_version_version_hero_image_mobile_idx" ON "payload"."_models_v" USING btree ("version_hero_image_mobile_id");
+    END IF;
   END IF;
 END
 $$;
