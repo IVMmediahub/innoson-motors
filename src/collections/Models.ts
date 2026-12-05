@@ -2,6 +2,7 @@ import type { CollectionConfig } from 'payload'
 import { isAdmin, isEditorOrAdmin, publishedOnly } from '@/access/isAdmin'
 import { autoSlugFrom } from '@/lib/slug'
 import { revalidateModels } from '@/lib/revalidate'
+import { modelPageFields } from './modelPageFields'
 
 export const Models: CollectionConfig = {
   slug: 'models',
@@ -182,6 +183,7 @@ export const Models: CollectionConfig = {
         { name: 'order', type: 'number', defaultValue: 0 },
       ],
     },
+    modelPageFields,
     {
       name: 'brochure',
       type: 'upload',

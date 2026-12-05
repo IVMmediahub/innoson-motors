@@ -11,6 +11,7 @@ import type {
   MediaDTO,
   ModelDetailDTO,
   ModelListItemDTO,
+  ModelPageDTO,
   SiteSettingsDTO,
   SpecRowDTO,
   TagDTO,
@@ -54,10 +55,74 @@ export function toModelListItemDTO(doc: unknown): ModelListItemDTO {
       slug: (catObj?.slug as string) ?? '',
     },
     heroImage: toMediaDTO(d.heroImage),
+    cardImage: toMediaDTO((d.page as Record<string, unknown> | undefined)?.cardImage),
     featured: Boolean(d.featured),
     basePrice: (d.basePrice as number) ?? null,
     currency: (d.currency as string) ?? null,
     updatedAt: (d.updatedAt as string | Date | undefined) ?? null,
+  }
+}
+
+const pageText = (v: unknown): string | null =>
+  typeof v === 'string' && v.trim() ? v.trim() : null
+
+const pageRows = (v: unknown): Record<string, unknown>[] =>
+  Array.isArray(v) ? (v as Record<string, unknown>[]) : []
+
+const pageStats = (v: unknown) =>
+  pageRows(v)
+    .map((r) => ({ value: pageText(r.value) ?? '', label: pageText(r.label) ?? '' }))
+    .filter((r) => r.value && r.label)
+
+const pageFeatures = (v: unknown) =>
+  pageRows(v)
+    .map((r) => ({ title: pageText(r.title) ?? '', body: pageText(r.body) ?? '' }))
+    .filter((r) => r.title)
+
+function pageGallery(p: Record<string, unknown>, prefix: 'exterior' | 'interior') {
+  const style = p[`${prefix}Style`]
+  const shape = p[`${prefix}CardShape`]
+  return {
+    eyebrow: pageText(p[`${prefix}Eyebrow`]),
+    heading: pageText(p[`${prefix}Heading`]),
+    style: style === 'photo' || style === 'studio' ? style : null,
+    image: toMediaDTO(p[`${prefix}Image`]),
+    imageMobile: toMediaDTO(p[`${prefix}ImageMobile`]),
+    cardShape: shape === 'portrait' || shape === 'landscape' ? shape : null,
+    photos: pageRows(p[`${prefix}Photos`]).flatMap((r) => {
+      const image = toMediaDTO(r.image)
+      return image ? [{ image, caption: pageText(r.caption) ?? '' }] : []
+    }),
+  } as const
+}
+
+export function toModelPageDTO(value: unknown): ModelPageDTO {
+  const p = (value && typeof value === 'object' ? value : {}) as Record<string, unknown>
+  return {
+    heroEyebrow: pageText(p.heroEyebrow),
+    heroDescription: pageText(p.heroDescription),
+    heroStats: pageStats(p.heroStats),
+    overviewHeading: pageText(p.overviewHeading),
+    overviewBody: (pageText(p.overviewBody) ?? '')
+      .split(/\n\s*\n/)
+      .map((para) => para.replace(/\s+/g, ' ').trim())
+      .filter(Boolean),
+    colourPreview: toMediaDTO(p.colourPreview),
+    designFeatures: pageFeatures(p.designFeatures),
+    statsBar: pageStats(p.statsBar),
+    specs: pageStats(p.specs),
+    exterior: pageGallery(p, 'exterior'),
+    interior: pageGallery(p, 'interior'),
+    videoEyebrow: pageText(p.videoEyebrow),
+    videoHeading: pageText(p.videoHeading),
+    videoUrl: pageText(p.videoUrl),
+    videoPoster: toMediaDTO(p.videoPoster),
+    technologyHeading: pageText(p.technologyHeading),
+    technologyBody: pageText(p.technologyBody),
+    technologyImage: toMediaDTO(p.technologyImage),
+    technologyFeatures: pageFeatures(p.technologyFeatures),
+    ctaHeading: pageText(p.ctaHeading),
+    ctaBody: pageText(p.ctaBody),
   }
 }
 
@@ -70,6 +135,7 @@ export function toModelDetailDTO(doc: unknown): ModelDetailDTO {
   const base = toModelListItemDTO(doc)
   return {
     ...base,
+    page: toModelPageDTO(d.page),
     heroStyle: d.heroStyle === 'studio' ? 'studio' : 'photo',
     heroImageMobile: toMediaDTO(d.heroImageMobile),
     description: d.description ?? null,

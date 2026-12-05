@@ -206,6 +206,282 @@ BEGIN
 END
 $$;
 `,
+  // 2026-12: vehicles get "Vehicle page" content fields (every picture and text on the page).
+  `
+DO $$
+BEGIN
+  PERFORM pg_advisory_xact_lock(hashtext('innoson:home_page_schema'));
+  IF to_regclass('"payload"."models"') IS NOT NULL AND NOT EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_schema = 'payload' AND table_name = 'models' AND column_name = 'page_hero_eyebrow'
+  ) THEN
+    CREATE TYPE "payload"."enum_models_page_exterior_style" AS ENUM('photo', 'studio');
+      CREATE TYPE "payload"."enum_models_page_exterior_card_shape" AS ENUM('portrait', 'landscape');
+      CREATE TYPE "payload"."enum_models_page_interior_style" AS ENUM('photo', 'studio');
+      CREATE TYPE "payload"."enum_models_page_interior_card_shape" AS ENUM('portrait', 'landscape');
+      CREATE TYPE "payload"."enum__models_v_version_page_exterior_style" AS ENUM('photo', 'studio');
+      CREATE TYPE "payload"."enum__models_v_version_page_exterior_card_shape" AS ENUM('portrait', 'landscape');
+      CREATE TYPE "payload"."enum__models_v_version_page_interior_style" AS ENUM('photo', 'studio');
+      CREATE TYPE "payload"."enum__models_v_version_page_interior_card_shape" AS ENUM('portrait', 'landscape');
+      CREATE TABLE "payload"."models_page_hero_stats" (
+      	"_order" integer NOT NULL,
+      	"_parent_id" integer NOT NULL,
+      	"id" varchar PRIMARY KEY NOT NULL,
+      	"value" varchar,
+      	"label" varchar
+      );
+  
+      CREATE TABLE "payload"."models_page_design_features" (
+      	"_order" integer NOT NULL,
+      	"_parent_id" integer NOT NULL,
+      	"id" varchar PRIMARY KEY NOT NULL,
+      	"title" varchar,
+      	"body" varchar
+      );
+  
+      CREATE TABLE "payload"."models_page_stats_bar" (
+      	"_order" integer NOT NULL,
+      	"_parent_id" integer NOT NULL,
+      	"id" varchar PRIMARY KEY NOT NULL,
+      	"value" varchar,
+      	"label" varchar
+      );
+  
+      CREATE TABLE "payload"."models_page_specs" (
+      	"_order" integer NOT NULL,
+      	"_parent_id" integer NOT NULL,
+      	"id" varchar PRIMARY KEY NOT NULL,
+      	"label" varchar,
+      	"value" varchar
+      );
+  
+      CREATE TABLE "payload"."models_page_exterior_photos" (
+      	"_order" integer NOT NULL,
+      	"_parent_id" integer NOT NULL,
+      	"id" varchar PRIMARY KEY NOT NULL,
+      	"image_id" integer,
+      	"caption" varchar
+      );
+  
+      CREATE TABLE "payload"."models_page_interior_photos" (
+      	"_order" integer NOT NULL,
+      	"_parent_id" integer NOT NULL,
+      	"id" varchar PRIMARY KEY NOT NULL,
+      	"image_id" integer,
+      	"caption" varchar
+      );
+  
+      CREATE TABLE "payload"."models_page_technology_features" (
+      	"_order" integer NOT NULL,
+      	"_parent_id" integer NOT NULL,
+      	"id" varchar PRIMARY KEY NOT NULL,
+      	"title" varchar,
+      	"body" varchar
+      );
+  
+      CREATE TABLE "payload"."_models_v_version_page_hero_stats" (
+      	"_order" integer NOT NULL,
+      	"_parent_id" integer NOT NULL,
+      	"id" serial PRIMARY KEY NOT NULL,
+      	"value" varchar,
+      	"label" varchar,
+      	"_uuid" varchar
+      );
+  
+      CREATE TABLE "payload"."_models_v_version_page_design_features" (
+      	"_order" integer NOT NULL,
+      	"_parent_id" integer NOT NULL,
+      	"id" serial PRIMARY KEY NOT NULL,
+      	"title" varchar,
+      	"body" varchar,
+      	"_uuid" varchar
+      );
+  
+      CREATE TABLE "payload"."_models_v_version_page_stats_bar" (
+      	"_order" integer NOT NULL,
+      	"_parent_id" integer NOT NULL,
+      	"id" serial PRIMARY KEY NOT NULL,
+      	"value" varchar,
+      	"label" varchar,
+      	"_uuid" varchar
+      );
+  
+      CREATE TABLE "payload"."_models_v_version_page_specs" (
+      	"_order" integer NOT NULL,
+      	"_parent_id" integer NOT NULL,
+      	"id" serial PRIMARY KEY NOT NULL,
+      	"label" varchar,
+      	"value" varchar,
+      	"_uuid" varchar
+      );
+  
+      CREATE TABLE "payload"."_models_v_version_page_exterior_photos" (
+      	"_order" integer NOT NULL,
+      	"_parent_id" integer NOT NULL,
+      	"id" serial PRIMARY KEY NOT NULL,
+      	"image_id" integer,
+      	"caption" varchar,
+      	"_uuid" varchar
+      );
+  
+      CREATE TABLE "payload"."_models_v_version_page_interior_photos" (
+      	"_order" integer NOT NULL,
+      	"_parent_id" integer NOT NULL,
+      	"id" serial PRIMARY KEY NOT NULL,
+      	"image_id" integer,
+      	"caption" varchar,
+      	"_uuid" varchar
+      );
+  
+      CREATE TABLE "payload"."_models_v_version_page_technology_features" (
+      	"_order" integer NOT NULL,
+      	"_parent_id" integer NOT NULL,
+      	"id" serial PRIMARY KEY NOT NULL,
+      	"title" varchar,
+      	"body" varchar,
+      	"_uuid" varchar
+      );
+  
+      ALTER TABLE "payload"."models" ADD COLUMN "page_hero_eyebrow" varchar;
+      ALTER TABLE "payload"."models" ADD COLUMN "page_hero_description" varchar;
+      ALTER TABLE "payload"."models" ADD COLUMN "page_card_image_id" integer;
+      ALTER TABLE "payload"."models" ADD COLUMN "page_overview_heading" varchar;
+      ALTER TABLE "payload"."models" ADD COLUMN "page_overview_body" varchar;
+      ALTER TABLE "payload"."models" ADD COLUMN "page_colour_preview_id" integer;
+      ALTER TABLE "payload"."models" ADD COLUMN "page_exterior_eyebrow" varchar;
+      ALTER TABLE "payload"."models" ADD COLUMN "page_exterior_heading" varchar;
+      ALTER TABLE "payload"."models" ADD COLUMN "page_exterior_style" "payload"."enum_models_page_exterior_style";
+      ALTER TABLE "payload"."models" ADD COLUMN "page_exterior_image_id" integer;
+      ALTER TABLE "payload"."models" ADD COLUMN "page_exterior_image_mobile_id" integer;
+      ALTER TABLE "payload"."models" ADD COLUMN "page_exterior_card_shape" "payload"."enum_models_page_exterior_card_shape";
+      ALTER TABLE "payload"."models" ADD COLUMN "page_interior_eyebrow" varchar;
+      ALTER TABLE "payload"."models" ADD COLUMN "page_interior_heading" varchar;
+      ALTER TABLE "payload"."models" ADD COLUMN "page_interior_style" "payload"."enum_models_page_interior_style";
+      ALTER TABLE "payload"."models" ADD COLUMN "page_interior_image_id" integer;
+      ALTER TABLE "payload"."models" ADD COLUMN "page_interior_image_mobile_id" integer;
+      ALTER TABLE "payload"."models" ADD COLUMN "page_interior_card_shape" "payload"."enum_models_page_interior_card_shape";
+      ALTER TABLE "payload"."models" ADD COLUMN "page_video_eyebrow" varchar;
+      ALTER TABLE "payload"."models" ADD COLUMN "page_video_heading" varchar;
+      ALTER TABLE "payload"."models" ADD COLUMN "page_video_url" varchar;
+      ALTER TABLE "payload"."models" ADD COLUMN "page_video_poster_id" integer;
+      ALTER TABLE "payload"."models" ADD COLUMN "page_technology_heading" varchar;
+      ALTER TABLE "payload"."models" ADD COLUMN "page_technology_body" varchar;
+      ALTER TABLE "payload"."models" ADD COLUMN "page_technology_image_id" integer;
+      ALTER TABLE "payload"."models" ADD COLUMN "page_cta_heading" varchar;
+      ALTER TABLE "payload"."models" ADD COLUMN "page_cta_body" varchar;
+      ALTER TABLE "payload"."_models_v" ADD COLUMN "version_page_hero_eyebrow" varchar;
+      ALTER TABLE "payload"."_models_v" ADD COLUMN "version_page_hero_description" varchar;
+      ALTER TABLE "payload"."_models_v" ADD COLUMN "version_page_card_image_id" integer;
+      ALTER TABLE "payload"."_models_v" ADD COLUMN "version_page_overview_heading" varchar;
+      ALTER TABLE "payload"."_models_v" ADD COLUMN "version_page_overview_body" varchar;
+      ALTER TABLE "payload"."_models_v" ADD COLUMN "version_page_colour_preview_id" integer;
+      ALTER TABLE "payload"."_models_v" ADD COLUMN "version_page_exterior_eyebrow" varchar;
+      ALTER TABLE "payload"."_models_v" ADD COLUMN "version_page_exterior_heading" varchar;
+      ALTER TABLE "payload"."_models_v" ADD COLUMN "version_page_exterior_style" "payload"."enum__models_v_version_page_exterior_style";
+      ALTER TABLE "payload"."_models_v" ADD COLUMN "version_page_exterior_image_id" integer;
+      ALTER TABLE "payload"."_models_v" ADD COLUMN "version_page_exterior_image_mobile_id" integer;
+      ALTER TABLE "payload"."_models_v" ADD COLUMN "version_page_exterior_card_shape" "payload"."enum__models_v_version_page_exterior_card_shape";
+      ALTER TABLE "payload"."_models_v" ADD COLUMN "version_page_interior_eyebrow" varchar;
+      ALTER TABLE "payload"."_models_v" ADD COLUMN "version_page_interior_heading" varchar;
+      ALTER TABLE "payload"."_models_v" ADD COLUMN "version_page_interior_style" "payload"."enum__models_v_version_page_interior_style";
+      ALTER TABLE "payload"."_models_v" ADD COLUMN "version_page_interior_image_id" integer;
+      ALTER TABLE "payload"."_models_v" ADD COLUMN "version_page_interior_image_mobile_id" integer;
+      ALTER TABLE "payload"."_models_v" ADD COLUMN "version_page_interior_card_shape" "payload"."enum__models_v_version_page_interior_card_shape";
+      ALTER TABLE "payload"."_models_v" ADD COLUMN "version_page_video_eyebrow" varchar;
+      ALTER TABLE "payload"."_models_v" ADD COLUMN "version_page_video_heading" varchar;
+      ALTER TABLE "payload"."_models_v" ADD COLUMN "version_page_video_url" varchar;
+      ALTER TABLE "payload"."_models_v" ADD COLUMN "version_page_video_poster_id" integer;
+      ALTER TABLE "payload"."_models_v" ADD COLUMN "version_page_technology_heading" varchar;
+      ALTER TABLE "payload"."_models_v" ADD COLUMN "version_page_technology_body" varchar;
+      ALTER TABLE "payload"."_models_v" ADD COLUMN "version_page_technology_image_id" integer;
+      ALTER TABLE "payload"."_models_v" ADD COLUMN "version_page_cta_heading" varchar;
+      ALTER TABLE "payload"."_models_v" ADD COLUMN "version_page_cta_body" varchar;
+      ALTER TABLE "payload"."models_page_hero_stats" ADD CONSTRAINT "models_page_hero_stats_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "payload"."models"("id") ON DELETE cascade ON UPDATE no action;
+      ALTER TABLE "payload"."models_page_design_features" ADD CONSTRAINT "models_page_design_features_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "payload"."models"("id") ON DELETE cascade ON UPDATE no action;
+      ALTER TABLE "payload"."models_page_stats_bar" ADD CONSTRAINT "models_page_stats_bar_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "payload"."models"("id") ON DELETE cascade ON UPDATE no action;
+      ALTER TABLE "payload"."models_page_specs" ADD CONSTRAINT "models_page_specs_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "payload"."models"("id") ON DELETE cascade ON UPDATE no action;
+      ALTER TABLE "payload"."models_page_exterior_photos" ADD CONSTRAINT "models_page_exterior_photos_image_id_media_id_fk" FOREIGN KEY ("image_id") REFERENCES "payload"."media"("id") ON DELETE set null ON UPDATE no action;
+      ALTER TABLE "payload"."models_page_exterior_photos" ADD CONSTRAINT "models_page_exterior_photos_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "payload"."models"("id") ON DELETE cascade ON UPDATE no action;
+      ALTER TABLE "payload"."models_page_interior_photos" ADD CONSTRAINT "models_page_interior_photos_image_id_media_id_fk" FOREIGN KEY ("image_id") REFERENCES "payload"."media"("id") ON DELETE set null ON UPDATE no action;
+      ALTER TABLE "payload"."models_page_interior_photos" ADD CONSTRAINT "models_page_interior_photos_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "payload"."models"("id") ON DELETE cascade ON UPDATE no action;
+      ALTER TABLE "payload"."models_page_technology_features" ADD CONSTRAINT "models_page_technology_features_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "payload"."models"("id") ON DELETE cascade ON UPDATE no action;
+      ALTER TABLE "payload"."_models_v_version_page_hero_stats" ADD CONSTRAINT "_models_v_version_page_hero_stats_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "payload"."_models_v"("id") ON DELETE cascade ON UPDATE no action;
+      ALTER TABLE "payload"."_models_v_version_page_design_features" ADD CONSTRAINT "_models_v_version_page_design_features_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "payload"."_models_v"("id") ON DELETE cascade ON UPDATE no action;
+      ALTER TABLE "payload"."_models_v_version_page_stats_bar" ADD CONSTRAINT "_models_v_version_page_stats_bar_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "payload"."_models_v"("id") ON DELETE cascade ON UPDATE no action;
+      ALTER TABLE "payload"."_models_v_version_page_specs" ADD CONSTRAINT "_models_v_version_page_specs_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "payload"."_models_v"("id") ON DELETE cascade ON UPDATE no action;
+      ALTER TABLE "payload"."_models_v_version_page_exterior_photos" ADD CONSTRAINT "_models_v_version_page_exterior_photos_image_id_media_id_fk" FOREIGN KEY ("image_id") REFERENCES "payload"."media"("id") ON DELETE set null ON UPDATE no action;
+      ALTER TABLE "payload"."_models_v_version_page_exterior_photos" ADD CONSTRAINT "_models_v_version_page_exterior_photos_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "payload"."_models_v"("id") ON DELETE cascade ON UPDATE no action;
+      ALTER TABLE "payload"."_models_v_version_page_interior_photos" ADD CONSTRAINT "_models_v_version_page_interior_photos_image_id_media_id_fk" FOREIGN KEY ("image_id") REFERENCES "payload"."media"("id") ON DELETE set null ON UPDATE no action;
+      ALTER TABLE "payload"."_models_v_version_page_interior_photos" ADD CONSTRAINT "_models_v_version_page_interior_photos_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "payload"."_models_v"("id") ON DELETE cascade ON UPDATE no action;
+      ALTER TABLE "payload"."_models_v_version_page_technology_features" ADD CONSTRAINT "_models_v_version_page_technology_features_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "payload"."_models_v"("id") ON DELETE cascade ON UPDATE no action;
+      CREATE INDEX "models_page_hero_stats_order_idx" ON "payload"."models_page_hero_stats" USING btree ("_order");
+      CREATE INDEX "models_page_hero_stats_parent_id_idx" ON "payload"."models_page_hero_stats" USING btree ("_parent_id");
+      CREATE INDEX "models_page_design_features_order_idx" ON "payload"."models_page_design_features" USING btree ("_order");
+      CREATE INDEX "models_page_design_features_parent_id_idx" ON "payload"."models_page_design_features" USING btree ("_parent_id");
+      CREATE INDEX "models_page_stats_bar_order_idx" ON "payload"."models_page_stats_bar" USING btree ("_order");
+      CREATE INDEX "models_page_stats_bar_parent_id_idx" ON "payload"."models_page_stats_bar" USING btree ("_parent_id");
+      CREATE INDEX "models_page_specs_order_idx" ON "payload"."models_page_specs" USING btree ("_order");
+      CREATE INDEX "models_page_specs_parent_id_idx" ON "payload"."models_page_specs" USING btree ("_parent_id");
+      CREATE INDEX "models_page_exterior_photos_order_idx" ON "payload"."models_page_exterior_photos" USING btree ("_order");
+      CREATE INDEX "models_page_exterior_photos_parent_id_idx" ON "payload"."models_page_exterior_photos" USING btree ("_parent_id");
+      CREATE INDEX "models_page_exterior_photos_image_idx" ON "payload"."models_page_exterior_photos" USING btree ("image_id");
+      CREATE INDEX "models_page_interior_photos_order_idx" ON "payload"."models_page_interior_photos" USING btree ("_order");
+      CREATE INDEX "models_page_interior_photos_parent_id_idx" ON "payload"."models_page_interior_photos" USING btree ("_parent_id");
+      CREATE INDEX "models_page_interior_photos_image_idx" ON "payload"."models_page_interior_photos" USING btree ("image_id");
+      CREATE INDEX "models_page_technology_features_order_idx" ON "payload"."models_page_technology_features" USING btree ("_order");
+      CREATE INDEX "models_page_technology_features_parent_id_idx" ON "payload"."models_page_technology_features" USING btree ("_parent_id");
+      CREATE INDEX "_models_v_version_page_hero_stats_order_idx" ON "payload"."_models_v_version_page_hero_stats" USING btree ("_order");
+      CREATE INDEX "_models_v_version_page_hero_stats_parent_id_idx" ON "payload"."_models_v_version_page_hero_stats" USING btree ("_parent_id");
+      CREATE INDEX "_models_v_version_page_design_features_order_idx" ON "payload"."_models_v_version_page_design_features" USING btree ("_order");
+      CREATE INDEX "_models_v_version_page_design_features_parent_id_idx" ON "payload"."_models_v_version_page_design_features" USING btree ("_parent_id");
+      CREATE INDEX "_models_v_version_page_stats_bar_order_idx" ON "payload"."_models_v_version_page_stats_bar" USING btree ("_order");
+      CREATE INDEX "_models_v_version_page_stats_bar_parent_id_idx" ON "payload"."_models_v_version_page_stats_bar" USING btree ("_parent_id");
+      CREATE INDEX "_models_v_version_page_specs_order_idx" ON "payload"."_models_v_version_page_specs" USING btree ("_order");
+      CREATE INDEX "_models_v_version_page_specs_parent_id_idx" ON "payload"."_models_v_version_page_specs" USING btree ("_parent_id");
+      CREATE INDEX "_models_v_version_page_exterior_photos_order_idx" ON "payload"."_models_v_version_page_exterior_photos" USING btree ("_order");
+      CREATE INDEX "_models_v_version_page_exterior_photos_parent_id_idx" ON "payload"."_models_v_version_page_exterior_photos" USING btree ("_parent_id");
+      CREATE INDEX "_models_v_version_page_exterior_photos_image_idx" ON "payload"."_models_v_version_page_exterior_photos" USING btree ("image_id");
+      CREATE INDEX "_models_v_version_page_interior_photos_order_idx" ON "payload"."_models_v_version_page_interior_photos" USING btree ("_order");
+      CREATE INDEX "_models_v_version_page_interior_photos_parent_id_idx" ON "payload"."_models_v_version_page_interior_photos" USING btree ("_parent_id");
+      CREATE INDEX "_models_v_version_page_interior_photos_image_idx" ON "payload"."_models_v_version_page_interior_photos" USING btree ("image_id");
+      CREATE INDEX "_models_v_version_page_technology_features_order_idx" ON "payload"."_models_v_version_page_technology_features" USING btree ("_order");
+      CREATE INDEX "_models_v_version_page_technology_features_parent_id_idx" ON "payload"."_models_v_version_page_technology_features" USING btree ("_parent_id");
+      ALTER TABLE "payload"."models" ADD CONSTRAINT "models_page_card_image_id_media_id_fk" FOREIGN KEY ("page_card_image_id") REFERENCES "payload"."media"("id") ON DELETE set null ON UPDATE no action;
+      ALTER TABLE "payload"."models" ADD CONSTRAINT "models_page_colour_preview_id_media_id_fk" FOREIGN KEY ("page_colour_preview_id") REFERENCES "payload"."media"("id") ON DELETE set null ON UPDATE no action;
+      ALTER TABLE "payload"."models" ADD CONSTRAINT "models_page_exterior_image_id_media_id_fk" FOREIGN KEY ("page_exterior_image_id") REFERENCES "payload"."media"("id") ON DELETE set null ON UPDATE no action;
+      ALTER TABLE "payload"."models" ADD CONSTRAINT "models_page_exterior_image_mobile_id_media_id_fk" FOREIGN KEY ("page_exterior_image_mobile_id") REFERENCES "payload"."media"("id") ON DELETE set null ON UPDATE no action;
+      ALTER TABLE "payload"."models" ADD CONSTRAINT "models_page_interior_image_id_media_id_fk" FOREIGN KEY ("page_interior_image_id") REFERENCES "payload"."media"("id") ON DELETE set null ON UPDATE no action;
+      ALTER TABLE "payload"."models" ADD CONSTRAINT "models_page_interior_image_mobile_id_media_id_fk" FOREIGN KEY ("page_interior_image_mobile_id") REFERENCES "payload"."media"("id") ON DELETE set null ON UPDATE no action;
+      ALTER TABLE "payload"."models" ADD CONSTRAINT "models_page_video_poster_id_media_id_fk" FOREIGN KEY ("page_video_poster_id") REFERENCES "payload"."media"("id") ON DELETE set null ON UPDATE no action;
+      ALTER TABLE "payload"."models" ADD CONSTRAINT "models_page_technology_image_id_media_id_fk" FOREIGN KEY ("page_technology_image_id") REFERENCES "payload"."media"("id") ON DELETE set null ON UPDATE no action;
+      ALTER TABLE "payload"."_models_v" ADD CONSTRAINT "_models_v_version_page_card_image_id_media_id_fk" FOREIGN KEY ("version_page_card_image_id") REFERENCES "payload"."media"("id") ON DELETE set null ON UPDATE no action;
+      ALTER TABLE "payload"."_models_v" ADD CONSTRAINT "_models_v_version_page_colour_preview_id_media_id_fk" FOREIGN KEY ("version_page_colour_preview_id") REFERENCES "payload"."media"("id") ON DELETE set null ON UPDATE no action;
+      ALTER TABLE "payload"."_models_v" ADD CONSTRAINT "_models_v_version_page_exterior_image_id_media_id_fk" FOREIGN KEY ("version_page_exterior_image_id") REFERENCES "payload"."media"("id") ON DELETE set null ON UPDATE no action;
+      ALTER TABLE "payload"."_models_v" ADD CONSTRAINT "_models_v_version_page_exterior_image_mobile_id_media_id_fk" FOREIGN KEY ("version_page_exterior_image_mobile_id") REFERENCES "payload"."media"("id") ON DELETE set null ON UPDATE no action;
+      ALTER TABLE "payload"."_models_v" ADD CONSTRAINT "_models_v_version_page_interior_image_id_media_id_fk" FOREIGN KEY ("version_page_interior_image_id") REFERENCES "payload"."media"("id") ON DELETE set null ON UPDATE no action;
+      ALTER TABLE "payload"."_models_v" ADD CONSTRAINT "_models_v_version_page_interior_image_mobile_id_media_id_fk" FOREIGN KEY ("version_page_interior_image_mobile_id") REFERENCES "payload"."media"("id") ON DELETE set null ON UPDATE no action;
+      ALTER TABLE "payload"."_models_v" ADD CONSTRAINT "_models_v_version_page_video_poster_id_media_id_fk" FOREIGN KEY ("version_page_video_poster_id") REFERENCES "payload"."media"("id") ON DELETE set null ON UPDATE no action;
+      ALTER TABLE "payload"."_models_v" ADD CONSTRAINT "_models_v_version_page_technology_image_id_media_id_fk" FOREIGN KEY ("version_page_technology_image_id") REFERENCES "payload"."media"("id") ON DELETE set null ON UPDATE no action;
+      CREATE INDEX "models_page_page_card_image_idx" ON "payload"."models" USING btree ("page_card_image_id");
+      CREATE INDEX "models_page_page_colour_preview_idx" ON "payload"."models" USING btree ("page_colour_preview_id");
+      CREATE INDEX "models_page_page_exterior_image_idx" ON "payload"."models" USING btree ("page_exterior_image_id");
+      CREATE INDEX "models_page_page_exterior_image_mobile_idx" ON "payload"."models" USING btree ("page_exterior_image_mobile_id");
+      CREATE INDEX "models_page_page_interior_image_idx" ON "payload"."models" USING btree ("page_interior_image_id");
+      CREATE INDEX "models_page_page_interior_image_mobile_idx" ON "payload"."models" USING btree ("page_interior_image_mobile_id");
+      CREATE INDEX "models_page_page_video_poster_idx" ON "payload"."models" USING btree ("page_video_poster_id");
+      CREATE INDEX "models_page_page_technology_image_idx" ON "payload"."models" USING btree ("page_technology_image_id");
+      CREATE INDEX "_models_v_version_page_version_page_card_image_idx" ON "payload"."_models_v" USING btree ("version_page_card_image_id");
+      CREATE INDEX "_models_v_version_page_version_page_colour_preview_idx" ON "payload"."_models_v" USING btree ("version_page_colour_preview_id");
+      CREATE INDEX "_models_v_version_page_version_page_exterior_image_idx" ON "payload"."_models_v" USING btree ("version_page_exterior_image_id");
+      CREATE INDEX "_models_v_version_page_version_page_exterior_image_mobil_idx" ON "payload"."_models_v" USING btree ("version_page_exterior_image_mobile_id");
+      CREATE INDEX "_models_v_version_page_version_page_interior_image_idx" ON "payload"."_models_v" USING btree ("version_page_interior_image_id");
+      CREATE INDEX "_models_v_version_page_version_page_interior_image_mobil_idx" ON "payload"."_models_v" USING btree ("version_page_interior_image_mobile_id");
+      CREATE INDEX "_models_v_version_page_version_page_video_poster_idx" ON "payload"."_models_v" USING btree ("version_page_video_poster_id");
+      CREATE INDEX "_models_v_version_page_version_page_technology_image_idx" ON "payload"."_models_v" USING btree ("version_page_technology_image_id");
+  END IF;
+END
+$$;
+`,
 ]
 
 export async function ensureHomePageSchema(payload: Payload): Promise<void> {

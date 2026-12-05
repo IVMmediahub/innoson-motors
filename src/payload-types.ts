@@ -349,6 +349,189 @@ export interface Model {
       }[]
     | null;
   /**
+   * Everything on this vehicle’s page and its card on the Vehicles page. Every field is optional: empty fields keep what the page shows now. Changes appear after you Publish.
+   */
+  page?: {
+    /**
+     * Above the vehicle name, e.g. "SUV · The flagship Nigerian SUV". Leave empty to keep what the page shows now.
+     */
+    heroEyebrow?: string | null;
+    /**
+     * Leave empty to keep what the page shows now.
+     */
+    heroDescription?: string | null;
+    /**
+     * Up to 3, e.g. 3.0L / Engine. Leave empty to keep what the page shows now.
+     */
+    heroStats?:
+      | {
+          value: string;
+          label: string;
+          id?: string | null;
+        }[]
+      | null;
+    /**
+     * The picture on this vehicle’s card on the Vehicles page and in the homepage car carousel. Ideally a transparent PNG of the car, about 1200 px wide. Without it, the card uses the Hero image. Leave empty to keep what the page shows now.
+     */
+    cardImage?: (number | null) | Media;
+    /**
+     * Leave empty to keep what the page shows now.
+     */
+    overviewHeading?: string | null;
+    /**
+     * Leave a blank line between paragraphs. Leave empty to keep what the page shows now.
+     */
+    overviewBody?: string | null;
+    /**
+     * Shown in the colours section when the chosen colour has no photo of its own (colour photos are set under "Color / trim options"). Leave empty to keep what the page shows now.
+     */
+    colourPreview?: (number | null) | Media;
+    /**
+     * The feature list under the overview. Overrides "Feature highlights" on this page. Leave empty to keep what the page shows now.
+     */
+    designFeatures?:
+      | {
+          title: string;
+          body?: string | null;
+          id?: string | null;
+        }[]
+      | null;
+    /**
+     * The row of 3 numbers (e.g. Body type, Seats, Length). Leave empty to keep what the page shows now.
+     */
+    statsBar?:
+      | {
+          value: string;
+          label: string;
+          id?: string | null;
+        }[]
+      | null;
+    /**
+     * The specifications table on this page, in this order. Leave empty to keep what the page shows now.
+     */
+    specs?:
+      | {
+          label: string;
+          value: string;
+          id?: string | null;
+        }[]
+      | null;
+    /**
+     * Shown above the heading, e.g. "Exterior design". Leave empty to keep what the page shows now.
+     */
+    exteriorEyebrow?: string | null;
+    /**
+     * Leave empty to keep what the page shows now.
+     */
+    exteriorHeading?: string | null;
+    /**
+     * Use "Studio" for photos of the car on a white background. Leave empty to keep what the page shows now.
+     */
+    exteriorStyle?: ('photo' | 'studio') | null;
+    /**
+     * A wide photo, ideally 2560 × 1280 (2:1). Leave empty to keep what the page shows now.
+     */
+    exteriorImage?: (number | null) | Media;
+    /**
+     * Optional. Ideally 1200 × 1200, with the subject in the upper half (the heading sits at the bottom). Without it, phones crop the computer photo. Leave empty to keep what the page shows now.
+     */
+    exteriorImageMobile?: (number | null) | Media;
+    /**
+     * Leave empty to keep what the page shows now.
+     */
+    exteriorCardShape?: ('portrait' | 'landscape') | null;
+    /**
+     * Shown under the big photo, each with a caption. Portrait photos: ideally 1200 × 1500. Leave empty to keep what the page shows now.
+     */
+    exteriorPhotos?:
+      | {
+          image: number | Media;
+          caption: string;
+          id?: string | null;
+        }[]
+      | null;
+    /**
+     * Shown above the heading, e.g. "Interior design". Leave empty to keep what the page shows now.
+     */
+    interiorEyebrow?: string | null;
+    /**
+     * Leave empty to keep what the page shows now.
+     */
+    interiorHeading?: string | null;
+    /**
+     * Use "Studio" for photos of the car on a white background. Leave empty to keep what the page shows now.
+     */
+    interiorStyle?: ('photo' | 'studio') | null;
+    /**
+     * A wide photo, ideally 2560 × 1280 (2:1). Leave empty to keep what the page shows now.
+     */
+    interiorImage?: (number | null) | Media;
+    /**
+     * Optional. Ideally 1200 × 1200, with the subject in the upper half (the heading sits at the bottom). Without it, phones crop the computer photo. Leave empty to keep what the page shows now.
+     */
+    interiorImageMobile?: (number | null) | Media;
+    /**
+     * Leave empty to keep what the page shows now.
+     */
+    interiorCardShape?: ('portrait' | 'landscape') | null;
+    /**
+     * Shown under the big photo, each with a caption. Portrait photos: ideally 1200 × 1500. Leave empty to keep what the page shows now.
+     */
+    interiorPhotos?:
+      | {
+          image: number | Media;
+          caption: string;
+          id?: string | null;
+        }[]
+      | null;
+    /**
+     * Leave empty to keep what the page shows now.
+     */
+    videoEyebrow?: string | null;
+    /**
+     * Leave empty to keep what the page shows now.
+     */
+    videoHeading?: string | null;
+    /**
+     * The web address of an .mp4 file, e.g. uploaded to Cloudinary. Keep it under about 15 MB. Leave empty to keep what the page shows now.
+     */
+    videoUrl?: string | null;
+    /**
+     * A wide photo, ideally 2560 × 1440. Leave empty to keep what the page shows now.
+     */
+    videoPoster?: (number | null) | Media;
+    /**
+     * Leave empty to keep what the page shows now.
+     */
+    technologyHeading?: string | null;
+    /**
+     * Leave empty to keep what the page shows now.
+     */
+    technologyBody?: string | null;
+    /**
+     * Ideally 1360 × 920. Leave empty to keep what the page shows now.
+     */
+    technologyImage?: (number | null) | Media;
+    /**
+     * The list next to the photo. Leave empty to keep what the page shows now.
+     */
+    technologyFeatures?:
+      | {
+          title: string;
+          body?: string | null;
+          id?: string | null;
+        }[]
+      | null;
+    /**
+     * e.g. "Own the IVM G80". Leave empty to keep what the page shows now.
+     */
+    ctaHeading?: string | null;
+    /**
+     * Leave empty to keep what the page shows now.
+     */
+    ctaBody?: string | null;
+  };
+  /**
    * Optional downloadable PDF brochure.
    */
   brochure?: (number | null) | Media;
@@ -768,6 +951,86 @@ export interface ModelsSelect<T extends boolean = true> {
         image?: T;
         order?: T;
         id?: T;
+      };
+  page?:
+    | T
+    | {
+        heroEyebrow?: T;
+        heroDescription?: T;
+        heroStats?:
+          | T
+          | {
+              value?: T;
+              label?: T;
+              id?: T;
+            };
+        cardImage?: T;
+        overviewHeading?: T;
+        overviewBody?: T;
+        colourPreview?: T;
+        designFeatures?:
+          | T
+          | {
+              title?: T;
+              body?: T;
+              id?: T;
+            };
+        statsBar?:
+          | T
+          | {
+              value?: T;
+              label?: T;
+              id?: T;
+            };
+        specs?:
+          | T
+          | {
+              label?: T;
+              value?: T;
+              id?: T;
+            };
+        exteriorEyebrow?: T;
+        exteriorHeading?: T;
+        exteriorStyle?: T;
+        exteriorImage?: T;
+        exteriorImageMobile?: T;
+        exteriorCardShape?: T;
+        exteriorPhotos?:
+          | T
+          | {
+              image?: T;
+              caption?: T;
+              id?: T;
+            };
+        interiorEyebrow?: T;
+        interiorHeading?: T;
+        interiorStyle?: T;
+        interiorImage?: T;
+        interiorImageMobile?: T;
+        interiorCardShape?: T;
+        interiorPhotos?:
+          | T
+          | {
+              image?: T;
+              caption?: T;
+              id?: T;
+            };
+        videoEyebrow?: T;
+        videoHeading?: T;
+        videoUrl?: T;
+        videoPoster?: T;
+        technologyHeading?: T;
+        technologyBody?: T;
+        technologyImage?: T;
+        technologyFeatures?:
+          | T
+          | {
+              title?: T;
+              body?: T;
+              id?: T;
+            };
+        ctaHeading?: T;
+        ctaBody?: T;
       };
   brochure?: T;
   basePrice?: T;
