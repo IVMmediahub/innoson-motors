@@ -11,6 +11,7 @@ import {
   Pillars,
   WhyWeExist,
 } from "@/components/about/AboutSections";
+import { getAboutContent } from "@/server/pageContent";
 
 export const metadata: Metadata = {
   title: "About Us | Innoson Vehicle Manufacturing",
@@ -20,20 +21,22 @@ export const metadata: Metadata = {
 
 export const revalidate = 60;
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  // Everything on this page is edited in the admin: Content → About Page.
+  const c = await getAboutContent();
   return (
     <>
       {/* Same header as every page: floats over the hero, turns solid on scroll */}
       <RevampNav active="about" variant="transparent" />
       <main className="bg-white font-[family-name:var(--font-ivm-inter)]">
-        <AboutHero />
-        <AboutStats />
-        <ChairmanSection />
-        <OurStory />
-        <WhyWeExist />
-        <Pillars />
-        <Milestones />
-        <AboutCta />
+        <AboutHero {...c.hero} />
+        <AboutStats stats={c.stats} />
+        <ChairmanSection {...c.chairman} />
+        <OurStory {...c.story} />
+        <WhyWeExist {...c.why} />
+        <Pillars {...c.pillars} />
+        <Milestones {...c.milestones} />
+        <AboutCta {...c.cta} />
       </main>
       <SimpleFooter />
     </>

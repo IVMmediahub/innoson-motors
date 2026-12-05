@@ -27,8 +27,10 @@ const FALLBACK: Pick<SocialLink, "platform" | "url">[] = [
  */
 export default function SocialRow({
   socialLinks,
+  heading = "Follow IVM",
 }: {
   socialLinks?: ContactInfoDTO["socialLinks"];
+  heading?: string;
 }) {
   const source: SocialLink[] =
     socialLinks && socialLinks.length > 0 ? socialLinks : FALLBACK;
@@ -59,7 +61,7 @@ export default function SocialRow({
           id="follow-title"
           className="text-[16px] font-bold leading-[1.4] text-ivm-n900"
         >
-          Follow IVM
+          {heading}
         </h2>
         <div className="flex flex-wrap items-center justify-center gap-[10px]">
           {items.map((item) => (

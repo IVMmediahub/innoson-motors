@@ -482,6 +482,131 @@ BEGIN
 END
 $$;
 `,
+  // 2026-12: About and Contact page content fields (every heading, text and photo on both pages).
+  `
+DO $$
+BEGIN
+  PERFORM pg_advisory_xact_lock(hashtext('innoson:home_page_schema'));
+  IF to_regclass('"payload"."about_page"') IS NOT NULL
+    AND to_regclass('"payload"."contact_info"') IS NOT NULL
+    AND NOT EXISTS (
+      SELECT 1 FROM information_schema.columns
+      WHERE table_schema = 'payload' AND table_name = 'about_page' AND column_name = 'content_hero_eyebrow'
+    ) THEN
+    CREATE TYPE "payload"."enum_about_page_content_pillars_icon" AS ENUM('globe', 'eye', 'shield');
+      CREATE TABLE "payload"."about_page_content_stats" (
+      	"_order" integer NOT NULL,
+      	"_parent_id" integer NOT NULL,
+      	"id" varchar PRIMARY KEY NOT NULL,
+      	"value" varchar NOT NULL,
+      	"label" varchar NOT NULL
+      );
+  
+      CREATE TABLE "payload"."about_page_content_pillars" (
+      	"_order" integer NOT NULL,
+      	"_parent_id" integer NOT NULL,
+      	"id" varchar PRIMARY KEY NOT NULL,
+      	"title" varchar NOT NULL,
+      	"icon" "payload"."enum_about_page_content_pillars_icon" DEFAULT 'globe',
+      	"body" varchar NOT NULL
+      );
+  
+      CREATE TABLE "payload"."about_page_content_milestones" (
+      	"_order" integer NOT NULL,
+      	"_parent_id" integer NOT NULL,
+      	"id" varchar PRIMARY KEY NOT NULL,
+      	"year" varchar NOT NULL,
+      	"title" varchar NOT NULL,
+      	"body" varchar NOT NULL
+      );
+  
+      ALTER TABLE "payload"."about_page" ADD COLUMN "content_hero_eyebrow" varchar DEFAULT 'About IVM';
+      ALTER TABLE "payload"."about_page" ADD COLUMN "content_hero_headline" varchar DEFAULT 'The Pride of African Roads';
+      ALTER TABLE "payload"."about_page" ADD COLUMN "content_hero_text" varchar DEFAULT 'Nigeria’s first indigenous automobile manufacturer, building brand-new vehicles in Nnewi since 2007.';
+      ALTER TABLE "payload"."about_page" ADD COLUMN "content_hero_image_id" integer;
+      ALTER TABLE "payload"."about_page" ADD COLUMN "content_hero_image_mobile_id" integer;
+      ALTER TABLE "payload"."about_page" ADD COLUMN "content_chairman_eyebrow" varchar DEFAULT 'Leadership';
+      ALTER TABLE "payload"."about_page" ADD COLUMN "content_chairman_heading" varchar DEFAULT 'A message from our Chairman';
+      ALTER TABLE "payload"."about_page" ADD COLUMN "content_chairman_text" varchar DEFAULT 'Hear IVM’s journey, key achievements and commitment to building vehicles Africans can be proud of - in his own words.';
+      ALTER TABLE "payload"."about_page" ADD COLUMN "content_chairman_name" varchar DEFAULT 'Chief Dr. Innocent Ifediaso Chukwuma';
+      ALTER TABLE "payload"."about_page" ADD COLUMN "content_chairman_title" varchar DEFAULT 'Founder & Chairman, Innoson Group';
+      ALTER TABLE "payload"."about_page" ADD COLUMN "content_chairman_poster_id" integer;
+      ALTER TABLE "payload"."about_page" ADD COLUMN "content_chairman_video_url" varchar DEFAULT '/videos/home-showcase.mp4';
+      ALTER TABLE "payload"."about_page" ADD COLUMN "content_story_eyebrow" varchar DEFAULT 'Our story';
+      ALTER TABLE "payload"."about_page" ADD COLUMN "content_story_heading" varchar DEFAULT 'Made in Nigeria';
+      ALTER TABLE "payload"."about_page" ADD COLUMN "content_story_beginning_heading" varchar DEFAULT 'In the beginning';
+      ALTER TABLE "payload"."about_page" ADD COLUMN "content_story_beginning" varchar DEFAULT 'In 1978, Nnewi — a commercial town in eastern Nigeria — was the central hub for motorcycle importation. As it is today for tokunbo (foreign-used) cars, tokunbo motorcycles were the status quo.
+  
+      By 1987, a brand-new motorcycle sold for ₦150,000, while a tokunbo one sold for ₦90,000–₦100,000. That would have stayed the norm, but for a young Nigerian named Innocent Chukwuma, the founder of Innoson.
+  
+      Driven by his passion for people and a philosophy of cutting costs and passing the gain to customers, he pioneered the first made-in-Nigeria motorcycle brand, selling for as little as ₦60,000. By 2002, he had driven tokunbo motorcycles out of Nigeria.';
+      ALTER TABLE "payload"."about_page" ADD COLUMN "content_story_present_heading" varchar DEFAULT 'The present';
+      ALTER TABLE "payload"."about_page" ADD COLUMN "content_story_present" varchar DEFAULT 'Today we build durable, affordable brand-new vehicles for Africans — selling for close to the price of their tokunbo equivalents, and built to the standard of any foreign brand.
+  
+      The need is real: a 2015 PwC report found that for every new car on Nigerian roads, there were 131 used ones.';
+      ALTER TABLE "payload"."about_page" ADD COLUMN "content_story_quote" varchar DEFAULT '“We’ve done it before for motorcycles. We are doing it again for automobiles.”';
+      ALTER TABLE "payload"."about_page" ADD COLUMN "content_why_eyebrow" varchar DEFAULT 'Why we exist';
+      ALTER TABLE "payload"."about_page" ADD COLUMN "content_why_heading" varchar DEFAULT 'To end Africa’s reliance on tokunbo, by building brand-new vehicles here.';
+      ALTER TABLE "payload"."about_page" ADD COLUMN "content_why_image_id" integer;
+      ALTER TABLE "payload"."about_page" ADD COLUMN "content_why_image_mobile_id" integer;
+      ALTER TABLE "payload"."about_page" ADD COLUMN "content_pillars_eyebrow" varchar DEFAULT 'What drives us';
+      ALTER TABLE "payload"."about_page" ADD COLUMN "content_pillars_heading" varchar DEFAULT 'Built for African roads';
+      ALTER TABLE "payload"."about_page" ADD COLUMN "content_milestones_eyebrow" varchar DEFAULT 'Milestones';
+      ALTER TABLE "payload"."about_page" ADD COLUMN "content_milestones_heading" varchar DEFAULT 'Our journey so far';
+      ALTER TABLE "payload"."about_page" ADD COLUMN "content_cta_heading" varchar DEFAULT 'Drive something made at home';
+      ALTER TABLE "payload"."about_page" ADD COLUMN "content_cta_text" varchar DEFAULT 'Explore the range, or visit a showroom near you.';
+      ALTER TABLE "payload"."about_page" ADD COLUMN "content_cta_primary_label" varchar DEFAULT 'Explore Vehicles';
+      ALTER TABLE "payload"."about_page" ADD COLUMN "content_cta_primary_href" varchar DEFAULT '/vehicles';
+      ALTER TABLE "payload"."about_page" ADD COLUMN "content_cta_secondary_label" varchar DEFAULT 'Find a Showroom';
+      ALTER TABLE "payload"."about_page" ADD COLUMN "content_cta_secondary_href" varchar DEFAULT '/contact#showrooms';
+      ALTER TABLE "payload"."contact_info" ADD COLUMN "content_hero_eyebrow" varchar DEFAULT 'Contact';
+      ALTER TABLE "payload"."contact_info" ADD COLUMN "content_hero_heading" varchar DEFAULT 'We’re here to help';
+      ALTER TABLE "payload"."contact_info" ADD COLUMN "content_hero_text" varchar DEFAULT 'Questions about a vehicle, a quote or a service visit? Talk to the team that builds them.';
+      ALTER TABLE "payload"."contact_info" ADD COLUMN "content_hero_image_id" integer;
+      ALTER TABLE "payload"."contact_info" ADD COLUMN "content_hero_image_mobile_id" integer;
+      ALTER TABLE "payload"."contact_info" ADD COLUMN "content_hero_image_alt" varchar DEFAULT 'IVM fleet vehicles in the factory yard';
+      ALTER TABLE "payload"."contact_info" ADD COLUMN "content_get_in_touch_heading" varchar DEFAULT 'Get in touch';
+      ALTER TABLE "payload"."contact_info" ADD COLUMN "content_get_in_touch_text" varchar DEFAULT 'Call, email or send us a message. For showroom visits, see the locations below.';
+      ALTER TABLE "payload"."contact_info" ADD COLUMN "content_phones_label" varchar DEFAULT 'Sales lines';
+      ALTER TABLE "payload"."contact_info" ADD COLUMN "content_email_label" varchar DEFAULT 'Email';
+      ALTER TABLE "payload"."contact_info" ADD COLUMN "content_address_label" varchar DEFAULT 'Factory & head office';
+      ALTER TABLE "payload"."contact_info" ADD COLUMN "content_form_heading" varchar DEFAULT 'Send us a message';
+      ALTER TABLE "payload"."contact_info" ADD COLUMN "content_form_button_label" varchar DEFAULT 'Send message';
+      ALTER TABLE "payload"."contact_info" ADD COLUMN "content_form_note" varchar DEFAULT 'By sending this form you agree to be contacted by IVM about your enquiry.';
+      ALTER TABLE "payload"."contact_info" ADD COLUMN "content_showrooms_eyebrow" varchar DEFAULT 'Showrooms & service centres';
+      ALTER TABLE "payload"."contact_info" ADD COLUMN "content_showrooms_heading" varchar DEFAULT 'Visit us';
+      ALTER TABLE "payload"."contact_info" ADD COLUMN "content_factory_kind" varchar DEFAULT 'Factory & head office';
+      ALTER TABLE "payload"."contact_info" ADD COLUMN "content_factory_city" varchar DEFAULT 'Nnewi';
+      ALTER TABLE "payload"."contact_info" ADD COLUMN "content_factory_state" varchar DEFAULT 'Anambra';
+      ALTER TABLE "payload"."contact_info" ADD COLUMN "content_factory_phone" varchar DEFAULT '0805 445 9560';
+      ALTER TABLE "payload"."contact_info" ADD COLUMN "content_follow_heading" varchar DEFAULT 'Follow IVM';
+      ALTER TABLE "payload"."about_page_content_stats" ADD CONSTRAINT "about_page_content_stats_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "payload"."about_page"("id") ON DELETE cascade ON UPDATE no action;
+      ALTER TABLE "payload"."about_page_content_pillars" ADD CONSTRAINT "about_page_content_pillars_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "payload"."about_page"("id") ON DELETE cascade ON UPDATE no action;
+      ALTER TABLE "payload"."about_page_content_milestones" ADD CONSTRAINT "about_page_content_milestones_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "payload"."about_page"("id") ON DELETE cascade ON UPDATE no action;
+      CREATE INDEX "about_page_content_stats_order_idx" ON "payload"."about_page_content_stats" USING btree ("_order");
+      CREATE INDEX "about_page_content_stats_parent_id_idx" ON "payload"."about_page_content_stats" USING btree ("_parent_id");
+      CREATE INDEX "about_page_content_pillars_order_idx" ON "payload"."about_page_content_pillars" USING btree ("_order");
+      CREATE INDEX "about_page_content_pillars_parent_id_idx" ON "payload"."about_page_content_pillars" USING btree ("_parent_id");
+      CREATE INDEX "about_page_content_milestones_order_idx" ON "payload"."about_page_content_milestones" USING btree ("_order");
+      CREATE INDEX "about_page_content_milestones_parent_id_idx" ON "payload"."about_page_content_milestones" USING btree ("_parent_id");
+      ALTER TABLE "payload"."about_page" ADD CONSTRAINT "about_page_content_hero_image_id_media_id_fk" FOREIGN KEY ("content_hero_image_id") REFERENCES "payload"."media"("id") ON DELETE set null ON UPDATE no action;
+      ALTER TABLE "payload"."about_page" ADD CONSTRAINT "about_page_content_hero_image_mobile_id_media_id_fk" FOREIGN KEY ("content_hero_image_mobile_id") REFERENCES "payload"."media"("id") ON DELETE set null ON UPDATE no action;
+      ALTER TABLE "payload"."about_page" ADD CONSTRAINT "about_page_content_chairman_poster_id_media_id_fk" FOREIGN KEY ("content_chairman_poster_id") REFERENCES "payload"."media"("id") ON DELETE set null ON UPDATE no action;
+      ALTER TABLE "payload"."about_page" ADD CONSTRAINT "about_page_content_why_image_id_media_id_fk" FOREIGN KEY ("content_why_image_id") REFERENCES "payload"."media"("id") ON DELETE set null ON UPDATE no action;
+      ALTER TABLE "payload"."about_page" ADD CONSTRAINT "about_page_content_why_image_mobile_id_media_id_fk" FOREIGN KEY ("content_why_image_mobile_id") REFERENCES "payload"."media"("id") ON DELETE set null ON UPDATE no action;
+      ALTER TABLE "payload"."contact_info" ADD CONSTRAINT "contact_info_content_hero_image_id_media_id_fk" FOREIGN KEY ("content_hero_image_id") REFERENCES "payload"."media"("id") ON DELETE set null ON UPDATE no action;
+      ALTER TABLE "payload"."contact_info" ADD CONSTRAINT "contact_info_content_hero_image_mobile_id_media_id_fk" FOREIGN KEY ("content_hero_image_mobile_id") REFERENCES "payload"."media"("id") ON DELETE set null ON UPDATE no action;
+      CREATE INDEX "about_page_content_content_hero_image_idx" ON "payload"."about_page" USING btree ("content_hero_image_id");
+      CREATE INDEX "about_page_content_content_hero_image_mobile_idx" ON "payload"."about_page" USING btree ("content_hero_image_mobile_id");
+      CREATE INDEX "about_page_content_content_chairman_poster_idx" ON "payload"."about_page" USING btree ("content_chairman_poster_id");
+      CREATE INDEX "about_page_content_content_why_image_idx" ON "payload"."about_page" USING btree ("content_why_image_id");
+      CREATE INDEX "about_page_content_content_why_image_mobile_idx" ON "payload"."about_page" USING btree ("content_why_image_mobile_id");
+      CREATE INDEX "contact_info_content_content_hero_image_idx" ON "payload"."contact_info" USING btree ("content_hero_image_id");
+      CREATE INDEX "contact_info_content_content_hero_image_mobile_idx" ON "payload"."contact_info" USING btree ("content_hero_image_mobile_id");
+  END IF;
+END
+$$;
+`,
 ]
 
 export async function ensureHomePageSchema(payload: Payload): Promise<void> {
