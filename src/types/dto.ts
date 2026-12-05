@@ -40,13 +40,66 @@ export interface ModelListItemDTO {
   summary?: string | null
   category: Pick<CategoryDTO, 'id' | 'name' | 'slug'>
   heroImage?: MediaDTO | null
+  /** Card picture on the Vehicles page; falls back to heroImage */
+  cardImage?: MediaDTO | null
   featured: boolean
   basePrice?: number | null
   currency?: string | null
   updatedAt?: string | Date | null
 }
 
+export interface PageStatDTO {
+  value: string
+  label: string
+}
+
+export interface PageFeatureDTO {
+  title: string
+  body: string
+}
+
+export interface PagePhotoDTO {
+  image: MediaDTO
+  caption: string
+}
+
+export interface PageGalleryDTO {
+  eyebrow: string | null
+  heading: string | null
+  style: 'photo' | 'studio' | null
+  image: MediaDTO | null
+  imageMobile: MediaDTO | null
+  cardShape: 'portrait' | 'landscape' | null
+  photos: PagePhotoDTO[]
+}
+
+/** Admin "Vehicle page" content. Empty values mean "keep the default". */
+export interface ModelPageDTO {
+  heroEyebrow: string | null
+  heroDescription: string | null
+  heroStats: PageStatDTO[]
+  overviewHeading: string | null
+  overviewBody: string[]
+  colourPreview: MediaDTO | null
+  designFeatures: PageFeatureDTO[]
+  statsBar: PageStatDTO[]
+  specs: PageStatDTO[]
+  exterior: PageGalleryDTO
+  interior: PageGalleryDTO
+  videoEyebrow: string | null
+  videoHeading: string | null
+  videoUrl: string | null
+  videoPoster: MediaDTO | null
+  technologyHeading: string | null
+  technologyBody: string | null
+  technologyImage: MediaDTO | null
+  technologyFeatures: PageFeatureDTO[]
+  ctaHeading: string | null
+  ctaBody: string | null
+}
+
 export interface ModelDetailDTO extends ModelListItemDTO {
+  page: ModelPageDTO
   heroStyle: 'photo' | 'studio'
   heroImageMobile?: MediaDTO | null
   description?: unknown

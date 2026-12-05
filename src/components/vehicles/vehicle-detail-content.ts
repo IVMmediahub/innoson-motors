@@ -233,6 +233,9 @@ export function heroStyleFor(model: Pick<ModelDetailDTO, "slug" | "heroStyle" | 
 export function buildVehicleDetail(model: ModelDetailDTO): VehicleDetailContent {
   const isCaris = model.slug === "caris";
   const isG80 = model.slug === "g80";
+  // Admin "Vehicle page" content: anything set there wins over the defaults below.
+  const page = model.page;
+  const pageImage = (media: { url?: string } | null | undefined) => media?.url || undefined;
   const name = isCaris ? "IVM Caris" : displayName(model.name);
   const gallery = model.gallery ?? [];
   const descriptionPlain = lexicalParagraphs(model.description);
@@ -244,17 +247,23 @@ export function buildVehicleDetail(model: ModelDetailDTO): VehicleDetailContent 
     ? "Sedan"
     : category.replace(/s$/i, "").replace(/^suv$/i, "SUV");
   const tagline = model.tagline ? withoutTrailingStop(model.tagline) : "";
-  const eyebrow = isCaris
+  const eyebrow = page?.heroEyebrow
+    ? page.heroEyebrow
+    : isCaris
     ? CARIS.eyebrow
     : tagline
       ? `${bodyType} · ${tagline}`
       : bodyType;
 
-  const description = isCaris
+  const description = page?.heroDescription
+    ? page.heroDescription
+    : isCaris
     ? CARIS.description
     : (descriptionPlain[0] ?? model.summary ?? DEFAULT_DESCRIPTION);
 
-  const heroStats: DetailStat[] = isCaris
+  const heroStats: DetailStat[] = page?.heroStats.length
+    ? page.heroStats
+    : isCaris
     ? CARIS.heroStats
     : [
         {
@@ -286,7 +295,9 @@ export function buildVehicleDetail(model: ModelDetailDTO): VehicleDetailContent 
   }));
 
   const designFallback = featuresFromParagraphs(designPlain);
-  const designFeatures = isCaris
+  const designFeatures = page?.designFeatures.length
+    ? page.designFeatures
+    : isCaris
     ? CARIS.designFeatures
     : highlights.length > 0
       ? highlights
@@ -299,13 +310,17 @@ export function buildVehicleDetail(model: ModelDetailDTO): VehicleDetailContent 
             },
           ];
 
-  const technologyFeatures = isCaris
+  const technologyFeatures = page?.technologyFeatures.length
+    ? page.technologyFeatures
+    : isCaris
     ? CARIS.technologyFeatures
     : featuresFromParagraphs(technologyPlain).length > 0
       ? featuresFromParagraphs(technologyPlain)
       : designFeatures.slice(0, 3);
 
-  const specs: DetailSpec[] = isCaris
+  const specs: DetailSpec[] = page?.specs.length
+    ? page.specs
+    : isCaris
     ? CARIS.specs
     : (model.specs ?? [])
         .slice()
@@ -321,7 +336,9 @@ export function buildVehicleDetail(model: ModelDetailDTO): VehicleDetailContent 
           { label: "Seats", value: "5" },
         ];
 
-  const statsBar: DetailStat[] = isCaris
+  const statsBar: DetailStat[] = page?.statsBar.length
+    ? page.statsBar
+    : isCaris
     ? CARIS.statsBar
     : [
         {
@@ -361,11 +378,19 @@ export function buildVehicleDetail(model: ModelDetailDTO): VehicleDetailContent 
 
   // The Caris has its own studio photography; other models fall back to the generic set.
   const exteriorFeatured =
+    pageImage(page?.exterior.image) ??
     galleryImage(1) ??
     (isCaris ? CARIS_PHOTOS.exteriorWide : isG80 ? G80_PHOTOS.exteriorWide : "/images/exterior-hero.png");
-  const exteriorIsStudio = isCaris && !galleryImage(1);
-  const exteriorMobile = isG80 && !galleryImage(1) ? G80_PHOTOS.exteriorMobile : undefined;
-  const exteriorPhotos: DetailPhoto[] = isG80
+  const exteriorDefaultImage = !pageImage(page?.exterior.image) && !galleryImage(1);
+  const exteriorIsStudio = page?.exterior.style
+    ? page.exterior.style === "studio"
+    : isCaris && exteriorDefaultImage;
+  const exteriorMobile =
+    pageImage(page?.exterior.imageMobile) ??
+    (isG80 && exteriorDefaultImage ? G80_PHOTOS.exteriorMobile : undefined);
+  const exteriorPhotos: DetailPhoto[] = page?.exterior.photos.length
+    ? page.exterior.photos.map((p) => ({ image: p.image.url, caption: p.caption }))
+    : isG80
     ? [
         { image: galleryImage(2) ?? G80_PHOTOS.front, caption: gallery[2]?.caption ?? "Commanding presence" },
         { image: galleryImage(3) ?? G80_PHOTOS.grille, caption: gallery[3]?.caption ?? "Adaptive LED headlamps" },
@@ -389,11 +414,17 @@ export function buildVehicleDetail(model: ModelDetailDTO): VehicleDetailContent 
       ];
 
   const interiorFeatured =
+    pageImage(page?.interior.image) ??
     galleryImage(4) ??
     (isCaris ? CARIS_PHOTOS.dashboard : isG80 ? G80_PHOTOS.dashboardWide : "/images/interior-hero.jpg");
-  const interiorMobile = isG80 && !galleryImage(4) ? G80_PHOTOS.dashboardMobile : undefined;
+  const interiorDefaultImage = !pageImage(page?.interior.image) && !galleryImage(4);
+  const interiorMobile =
+    pageImage(page?.interior.imageMobile) ??
+    (isG80 && interiorDefaultImage ? G80_PHOTOS.dashboardMobile : undefined);
   // G80: the dashboard is the banner and the terrain selector a full-width card below it.
-  const interiorPhotos: DetailPhoto[] = isG80
+  const interiorPhotos: DetailPhoto[] = page?.interior.photos.length
+    ? page.interior.photos.map((p) => ({ image: p.image.url, caption: p.caption }))
+    : isG80
     ? [
         {
           image: galleryImage(5) ?? G80_PHOTOS.terrainSelector,
@@ -412,13 +443,17 @@ export function buildVehicleDetail(model: ModelDetailDTO): VehicleDetailContent 
     },
     ];
 
-  const technology =
-    isCaris || technologyFeatures.length === 0
+  const technologyDefault =
+    (isCaris && !page?.technologyFeatures.length) || technologyFeatures.length === 0
       ? CARIS.technology
       : {
           heading: technologyFeatures[0].title,
           body: technologyFeatures[0].body || description,
         };
+  const technology = {
+    heading: page?.technologyHeading ?? technologyDefault.heading,
+    body: page?.technologyBody ?? technologyDefault.body,
+  };
 
   return {
     name,
@@ -428,14 +463,20 @@ export function buildVehicleDetail(model: ModelDetailDTO): VehicleDetailContent 
     heroImage,
     heroImageMobile,
     heroStyle,
-    colourPreview: isCaris ? "/images/vehicle-card-sedan.png" : "/images/vehicle-card-suv.png",
+    colourPreview:
+      pageImage(page?.colourPreview) ??
+      (isCaris ? "/images/vehicle-card-sedan.png" : "/images/vehicle-card-suv.png"),
     colours,
-    overviewHeading: isCaris
+    overviewHeading: page?.overviewHeading
+      ? page.overviewHeading
+      : isCaris
       ? CARIS.overviewHeading
       : tagline
         ? `${tagline}.`
         : `${name} at a glance.`,
-    overviewBody: isCaris
+    overviewBody: page?.overviewBody.length
+      ? page.overviewBody
+      : isCaris
       ? CARIS.overviewBody
       : descriptionPlain.length > 0
         ? descriptionPlain
@@ -445,38 +486,38 @@ export function buildVehicleDetail(model: ModelDetailDTO): VehicleDetailContent 
     technologyFeatures,
     statsBar,
     exterior: {
-      eyebrow: "Exterior design",
-      heading: "The bold experience.",
+      eyebrow: page?.exterior.eyebrow ?? "Exterior design",
+      heading: page?.exterior.heading ?? "The bold experience.",
       featuredImage: exteriorFeatured,
       featuredImageMobile: exteriorMobile,
       tone: exteriorIsStudio ? "light" : "dark",
-      photoShape: isCaris || isG80 ? "portrait" : "landscape",
+      photoShape: page?.exterior.cardShape ?? (isCaris || isG80 ? "portrait" : "landscape"),
       photos: exteriorPhotos,
     },
     interior: {
-      eyebrow: "Interior design",
-      heading: "Thoughtful details, all around you.",
+      eyebrow: page?.interior.eyebrow ?? "Interior design",
+      heading: page?.interior.heading ?? "Thoughtful details, all around you.",
       featuredImage: interiorFeatured,
       featuredImageMobile: interiorMobile,
       // The dashboard photo keeps the steering wheel and screen in view on phones
-      featuredMobileFocus: isCaris && !galleryImage(4) ? "32% 50%" : undefined,
-      tone: "dark",
-      photoShape: isCaris ? "portrait" : "landscape",
+      featuredMobileFocus: isCaris && interiorDefaultImage ? "32% 50%" : undefined,
+      tone: page?.interior.style === "studio" ? "light" : "dark",
+      photoShape: page?.interior.cardShape ?? (isCaris ? "portrait" : "landscape"),
       photos: interiorPhotos,
     },
     video: {
-      eyebrow: "Driving video",
-      heading: isCaris ? CARIS.videoHeading : `See the ${name} on the road.`,
-      poster: galleryImage(7) ?? "/images/hero-caris.png",
-      src: "/videos/home-showcase.mp4",
+      eyebrow: page?.videoEyebrow ?? "Driving video",
+      heading: page?.videoHeading ?? (isCaris ? CARIS.videoHeading : `See the ${name} on the road.`),
+      poster: pageImage(page?.videoPoster) ?? galleryImage(7) ?? "/images/hero-caris.png",
+      src: page?.videoUrl ?? "/videos/home-showcase.mp4",
     },
     technology: {
       ...technology,
-      image: galleryImage(8) ?? "/images/tech-reverse-camera.png",
+      image: pageImage(page?.technologyImage) ?? galleryImage(8) ?? "/images/tech-reverse-camera.png",
     },
     cta: {
-      heading: `Own the ${name}`,
-      body: "Get a quote, or visit a showroom and drive it first.",
+      heading: page?.ctaHeading ?? `Own the ${name}`,
+      body: page?.ctaBody ?? "Get a quote, or visit a showroom and drive it first.",
     },
     brochureUrl: model.brochure?.url ?? null,
   };

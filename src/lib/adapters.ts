@@ -14,7 +14,7 @@ export function modelsAsVehicleCards(
 ): Vehicle[] {
   return models.map((m) => {
     const image = mediaToUrl(
-      m.heroImage,
+      m.cardImage ?? m.heroImage,
       m.slug === 'caris' ? '/images/vehicle-card-suv.png' : '/images/vehicle-card-sedan.png',
     )
     const categoryUpper = (m.category?.name?.toUpperCase()?.replace(/\s+/g, '') ?? 'SUVS') as Vehicle['category']
