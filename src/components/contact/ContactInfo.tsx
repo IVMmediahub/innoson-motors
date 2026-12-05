@@ -6,6 +6,7 @@ import {
   PHONE_NUMBERS as PHONES_FB,
 } from "./contact-data";
 import type { ContactInfoDTO } from "@/types/dto";
+import { CONTACT_DEFAULTS, type ContactPageContent } from "@/lib/contact-content";
 
 /** 08037222939 -> 0803 722 2939 */
 function formatPhone(number: string) {
@@ -41,13 +42,18 @@ function InfoRow({
 type Props = {
   className?: string;
   contactInfo?: ContactInfoDTO;
+  text?: ContactPageContent["getInTouch"];
 };
 
 /**
  * Figma: "Contact details" column of "Section – Get in Touch". Sales lines are
  * shown two numbers per line, like the design.
  */
-export default function ContactInfo({ className = "", contactInfo }: Props) {
+export default function ContactInfo({
+  className = "",
+  contactInfo,
+  text: t = CONTACT_DEFAULTS.getInTouch,
+}: Props) {
   const email = contactInfo?.emails[0] ?? EMAIL_FB;
   const phones =
     contactInfo?.phones && contactInfo.phones.length > 0
@@ -67,15 +73,15 @@ export default function ContactInfo({ className = "", contactInfo }: Props) {
           id="get-in-touch-title"
           className="text-[32px] font-semibold leading-[1.2] text-ivm-n900 md:text-[40px] xl:text-[48px]"
         >
-          Get in touch
+          {t.heading}
         </h2>
         <p className="text-[16px] leading-[1.4] text-ivm-n600 md:text-[20px]">
-          Call, email or send us a message. For showroom visits, see the locations below.
+          {t.text}
         </p>
       </div>
 
       <div className="flex flex-col gap-8">
-        <InfoRow icon={<PhoneIcon className="size-full" />} label="Sales lines">
+        <InfoRow icon={<PhoneIcon className="size-full" />} label={t.phonesLabel}>
           <div className="flex flex-col gap-1">
             {phoneRows.map((row, rowIndex) => (
               <p key={rowIndex}>
@@ -95,7 +101,7 @@ export default function ContactInfo({ className = "", contactInfo }: Props) {
           </div>
         </InfoRow>
 
-        <InfoRow icon={<MailIcon className="size-full" />} label="Email">
+        <InfoRow icon={<MailIcon className="size-full" />} label={t.emailLabel}>
           <a
             href={`mailto:${email}`}
             className="break-words transition-colors hover:text-ivm-blue"
@@ -104,7 +110,7 @@ export default function ContactInfo({ className = "", contactInfo }: Props) {
           </a>
         </InfoRow>
 
-        <InfoRow icon={<LocationIcon className="size-full" />} label="Factory & head office">
+        <InfoRow icon={<LocationIcon className="size-full" />} label={t.addressLabel}>
           <p>{address}</p>
         </InfoRow>
       </div>

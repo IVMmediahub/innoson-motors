@@ -2,14 +2,18 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { MILESTONES } from "./about-data";
+import { ABOUT_DEFAULTS, type AboutContent } from "@/lib/about-content";
 
 /**
  * Figma: "Section – Milestones". A horizontally scrolling timeline (cards are
  * 240 / 260 / 300 wide) with prev/next arrows from tablet up. Arrows page by
  * one card and disable at either end; on mobile you swipe.
  */
-export default function Milestones() {
+export default function Milestones({
+  eyebrow,
+  heading,
+  items,
+}: AboutContent["milestones"] = ABOUT_DEFAULTS.milestones) {
   const scroller = useRef<HTMLDivElement>(null);
   const [atStart, setAtStart] = useState(true);
   const [atEnd, setAtEnd] = useState(false);
@@ -45,13 +49,13 @@ export default function Milestones() {
       <div className="flex items-end justify-between">
         <div className="flex flex-col gap-[10px] xl:gap-3">
           <p className="text-[12px] font-semibold uppercase leading-[normal] tracking-[1.44px] text-ivm-blue">
-            Milestones
+            {eyebrow}
           </p>
           <h2
             id="milestones-title"
             className="text-[24px] font-semibold leading-[1.2] text-ivm-n900 md:text-[32px] xl:text-[48px]"
           >
-            Our journey so far
+            {heading}
           </h2>
         </div>
         <div className="hidden gap-[10px] md:flex">
@@ -84,9 +88,9 @@ export default function Milestones() {
         aria-label="Company milestones, scroll sideways"
         className="flex overflow-x-auto [scrollbar-width:none] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ivm-blue [&::-webkit-scrollbar]:hidden"
       >
-        {MILESTONES.map((m) => (
+        {items.map((m, i) => (
           <article
-            key={m.year}
+            key={`${m.year}-${i}`}
             className="flex w-[240px] shrink-0 flex-col items-start gap-[10px] pr-6 md:w-[260px] xl:w-[300px]"
           >
             <div className="flex w-full items-center" aria-hidden="true">

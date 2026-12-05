@@ -1,7 +1,5 @@
 import ResponsiveImage from "@/components/revamp/ResponsiveImage";
-import { HERO_IMAGES } from "./about-data";
-
-const HEADLINE = "The Pride of African Roads";
+import { ABOUT_DEFAULTS, type AboutContent } from "@/lib/about-content";
 
 const motion = (delay: number, dur: number, y: number) =>
   ({
@@ -17,8 +15,13 @@ const motion = (delay: number, dur: number, y: number) =>
  * `id="home-hero"` is what the site Header watches to turn from transparent
  * to solid once the hero scrolls out of view.
  */
-export default function AboutHero() {
-  const words = HEADLINE.split(" ");
+export default function AboutHero({
+  eyebrow,
+  headline,
+  text,
+  images,
+}: AboutContent["hero"] = ABOUT_DEFAULTS.hero) {
+  const words = headline.split(" ");
 
   return (
     <section
@@ -26,7 +29,7 @@ export default function AboutHero() {
       className="relative flex h-[600px] flex-col items-start justify-end gap-[10px] overflow-clip bg-[#0a0d12] px-6 pb-8 md:h-[680px] md:pb-14 xl:h-[720px] xl:gap-3 xl:pb-20 xl:pl-24 xl:pr-0"
     >
       <div className="ivm-hero-media absolute inset-0" aria-hidden="true">
-        <ResponsiveImage srcs={HERO_IMAGES} priority />
+        <ResponsiveImage srcs={images} priority />
       </div>
 
       {/* Overlay: bottom-weighted on tablet/mobile, starts a quarter of the way down on desktop */}
@@ -54,11 +57,11 @@ export default function AboutHero() {
         className="ivm-rise relative text-[12px] font-semibold uppercase leading-[normal] tracking-[1.44px] text-white"
         style={motion(0.45, 0.7, 16)}
       >
-        About IVM
+        {eyebrow}
       </p>
 
       <h1
-        aria-label={HEADLINE}
+        aria-label={headline}
         className="relative text-[28px] font-semibold leading-[1.2] text-white md:text-[40px] xl:whitespace-nowrap xl:text-[56px] xl:leading-[1.1]"
       >
         {words.map((word, i) => (
@@ -78,8 +81,7 @@ export default function AboutHero() {
         className="ivm-rise relative text-[14px] font-normal leading-[1.4] text-white md:text-[20px] xl:w-[560px]"
         style={motion(1.18, 0.7, 16)}
       >
-        Nigeria’s first indigenous automobile manufacturer, building brand-new vehicles in Nnewi
-        since 2007.
+        {text}
       </p>
     </section>
   );

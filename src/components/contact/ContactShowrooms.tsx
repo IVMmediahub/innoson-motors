@@ -5,10 +5,12 @@ import {
   type Showroom,
 } from "./contact-data";
 import type { ContactInfoDTO, DealershipDTO } from "@/types/dto";
+import { CONTACT_DEFAULTS, type ContactPageContent } from "@/lib/contact-content";
 
 type Props = {
   contactInfo?: ContactInfoDTO;
   dealerships?: DealershipDTO[];
+  text?: ContactPageContent["showrooms"];
 };
 
 function directionsHref(showroom: Showroom) {
@@ -48,21 +50,25 @@ function rank(city: string) {
  * dealership. Falls back to the design's five locations when the CMS is
  * unavailable. Cards are 439 wide (three per row) and keep their own height.
  */
-export default function ContactShowrooms({ contactInfo, dealerships }: Props) {
+export default function ContactShowrooms({
+  contactInfo,
+  dealerships,
+  text: t = CONTACT_DEFAULTS.showrooms,
+}: Props) {
   const factoryPhone =
     contactInfo?.phones.find((p) => /factory/i.test(p.label ?? ""))?.number ??
-    "0805 445 9560";
+    t.factoryPhone;
 
   const showrooms: Showroom[] =
     dealerships && dealerships.length > 0
       ? [
           {
             id: "factory",
-            kind: "Factory & head office",
-            city: "Nnewi",
+            kind: t.factoryKind,
+            city: t.factoryCity,
             address: contactInfo?.address ?? ADDR_FB,
             phone: factoryPhone,
-            state: "Anambra",
+            state: t.factoryState,
           },
           ...dealerships
             .map((d) => ({
@@ -85,13 +91,13 @@ export default function ContactShowrooms({ contactInfo, dealerships }: Props) {
     >
       <div className="flex flex-col gap-[10px] xl:pl-16">
         <p className="text-[12px] font-semibold uppercase leading-[15px] tracking-[1.44px] text-ivm-blue">
-          Showrooms &amp; service centres
+          {t.eyebrow}
         </p>
         <h2
           id="showrooms-title"
           className="text-[32px] font-semibold leading-[1.2] text-ivm-n900 md:text-[40px] xl:text-[48px]"
         >
-          Visit us
+          {t.heading}
         </h2>
       </div>
 

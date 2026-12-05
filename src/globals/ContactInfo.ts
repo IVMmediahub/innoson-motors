@@ -1,11 +1,13 @@
 import type { GlobalConfig } from 'payload'
 import { anyone, isAdmin } from '@/access/isAdmin'
 import { revalidateAllFor, REVALIDATE_TAGS } from '@/lib/revalidate'
+import { contactPageContent } from './contactPageFields'
 
 export const ContactInfo: GlobalConfig = {
   slug: 'contact-info',
   admin: {
     group: 'Content',
+    description: 'Contact details used across the site, and everything on the Contact page (/contact).',
   },
   access: {
     read: anyone,
@@ -69,5 +71,6 @@ export const ContactInfo: GlobalConfig = {
         { name: 'order', type: 'number', defaultValue: 0 },
       ],
     },
+    contactPageContent,
   ],
 }

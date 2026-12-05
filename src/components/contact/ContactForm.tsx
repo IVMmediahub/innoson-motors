@@ -1,5 +1,6 @@
 "use client";
 
+import { CONTACT_DEFAULTS, type ContactPageContent } from "@/lib/contact-content";
 import { useState, type FormEvent } from "react";
 import { ChevronDown } from "lucide-react";
 import { VEHICLE_BRANDS } from "./contact-data";
@@ -25,7 +26,13 @@ const INPUT =
  * Figma: "Enquiry form" (620 × 817). Full name + email share a row, then phone,
  * enquiry-type chips, vehicle select, message, submit and the consent caption.
  */
-export default function ContactForm({ className = "" }: { className?: string }) {
+export default function ContactForm({
+  className = "",
+  text: t = CONTACT_DEFAULTS.form,
+}: {
+  className?: string;
+  text?: ContactPageContent["form"];
+}) {
   const [enquiryType, setEnquiryType] = useState<string>(ENQUIRY_TYPES[0]);
   const [vehicle, setVehicle] = useState("");
   const [sub, setSub] = useState<SubState>({ status: "idle" });
@@ -108,7 +115,7 @@ export default function ContactForm({ className = "" }: { className?: string }) 
       className={`w-full rounded-[16px] border border-ivm-n200 bg-white p-6 shadow-[0_8px_24px_rgba(0,0,0,0.06)] md:p-8 xl:w-[620px] xl:shrink-0 xl:p-10 ${className}`}
     >
       <h2 className="text-[24px] font-semibold leading-[1.2] text-ivm-n900 md:text-[28px] xl:text-[32px]">
-        Send us a message
+        {t.heading}
       </h2>
 
       <form
@@ -247,11 +254,11 @@ export default function ContactForm({ className = "" }: { className?: string }) 
               disabled={sub.status === "loading"}
               className="flex h-12 w-full items-center justify-center rounded-[4px] bg-ivm-blue text-[14px] font-semibold leading-[1.4] text-white transition-opacity hover:opacity-90 disabled:opacity-60"
             >
-              {sub.status === "loading" ? "Sending…" : "Send message"}
+              {sub.status === "loading" ? "Sending…" : t.buttonLabel}
             </button>
 
             <p className="text-center text-[12px] leading-[1.4] text-ivm-n500">
-              By sending this form you agree to be contacted by IVM about your enquiry.
+              {t.note}
             </p>
           </>
         )}

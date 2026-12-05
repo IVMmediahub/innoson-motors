@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { STATS } from "./about-data";
+import { ABOUT_DEFAULTS, type AboutContent } from "@/lib/about-content";
 
 /** Digit-column window width (em) from Figma: 33px at 48px type. */
 const COL_W = "0.6875em";
@@ -100,7 +100,7 @@ function Counter({
  * view (the design plays them from page load; on desktop that is the same
  * moment, but on shorter screens they would finish before being seen).
  */
-export default function AboutStats() {
+export default function AboutStats({ stats = ABOUT_DEFAULTS.stats }: { stats?: AboutContent["stats"] }) {
   const ref = useRef<HTMLElement>(null);
   const [rolling, setRolling] = useState(false);
 
@@ -131,7 +131,7 @@ export default function AboutStats() {
       aria-label="IVM at a glance"
       className="flex flex-wrap gap-x-4 gap-y-6 border-b border-ivm-n100 px-6 py-8 md:flex-nowrap md:justify-between md:gap-x-6 md:py-10 xl:px-24 xl:py-12"
     >
-      {STATS.map((stat, i) => (
+      {stats.map((stat, i) => (
         <div
           key={stat.label}
           className="flex w-[calc(50%-8px)] flex-col items-start gap-1 md:w-[162px] xl:w-auto"

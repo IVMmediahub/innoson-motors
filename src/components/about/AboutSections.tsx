@@ -2,13 +2,7 @@ import Link from "next/link";
 import { Eye, Globe, ShieldCheck } from "lucide-react";
 import type { ReactNode } from "react";
 import ResponsiveImage from "@/components/revamp/ResponsiveImage";
-import {
-  PILLARS,
-  PULL_QUOTE,
-  STATEMENT_IMAGES,
-  STORY_BEGINNING,
-  STORY_PRESENT,
-} from "./about-data";
+import { ABOUT_DEFAULTS, type AboutContent, type PillarIcon } from "@/lib/about-content";
 
 const EYEBROW = "text-[12px] font-semibold uppercase leading-[normal] tracking-[1.44px]";
 const H2 =
@@ -16,25 +10,33 @@ const H2 =
 
 /* -------------------------------- Our story -------------------------------- */
 
-export function OurStory() {
+export function OurStory({
+  eyebrow,
+  heading,
+  beginningHeading,
+  beginning,
+  presentHeading,
+  present,
+  quote,
+}: AboutContent["story"] = ABOUT_DEFAULTS.story) {
   return (
     <section
       aria-labelledby="story-title"
       className="flex flex-col gap-[14px] px-6 pt-16 md:gap-5 md:pt-24 xl:gap-10 xl:px-24 xl:pt-28"
     >
       <div className="flex flex-col gap-[10px] xl:gap-3">
-        <p className={`${EYEBROW} text-ivm-blue`}>Our story</p>
+        <p className={`${EYEBROW} text-ivm-blue`}>{eyebrow}</p>
         <h2 id="story-title" className={H2}>
-          Made in Nigeria
+          {heading}
         </h2>
       </div>
 
       <div className="contents xl:flex xl:items-start xl:gap-20">
         <div className="contents xl:flex xl:min-w-0 xl:flex-1 xl:flex-col xl:gap-4">
           <h3 className="text-[20px] font-semibold leading-[1.3] text-ivm-n900 md:text-[24px] md:leading-[1.2]">
-            In the beginning
+            {beginningHeading}
           </h3>
-          {STORY_BEGINNING.map((p) => (
+          {beginning.map((p) => (
             <p key={p} className="text-[14px] leading-[1.4] text-ivm-n600 md:text-[16px]">
               {p}
             </p>
@@ -43,16 +45,16 @@ export function OurStory() {
 
         <div className="contents xl:flex xl:min-w-0 xl:flex-1 xl:flex-col xl:gap-4">
           <h3 className="text-[20px] font-semibold leading-[1.3] text-ivm-n900 md:text-[24px] md:leading-[1.2]">
-            The present
+            {presentHeading}
           </h3>
-          {STORY_PRESENT.map((p) => (
+          {present.map((p) => (
             <p key={p} className="text-[14px] leading-[1.4] text-ivm-n600 md:text-[16px]">
               {p}
             </p>
           ))}
           <blockquote className="w-full border-l-3 border-ivm-blue py-[6px] pl-5 xl:py-2 xl:pl-6">
             <p className="text-[20px] font-medium italic leading-[1.4] text-ivm-blue md:text-[24px] md:leading-[1.2]">
-              {PULL_QUOTE}
+              {quote}
             </p>
           </blockquote>
         </div>
@@ -63,11 +65,11 @@ export function OurStory() {
 
 /* ------------------------------- Why we exist ------------------------------- */
 
-export function WhyWeExist() {
+export function WhyWeExist({ eyebrow, heading, images }: AboutContent["why"] = ABOUT_DEFAULTS.why) {
   return (
     <section className="px-6 pt-16 md:pt-24 xl:px-8 xl:pt-28" aria-labelledby="why-title">
       <div className="relative flex h-[420px] flex-col items-start justify-end gap-[10px] overflow-hidden rounded-[12px] bg-ivm-n900 px-5 pb-6 md:h-[480px] md:px-10 md:pb-10 xl:h-[600px] xl:gap-3 xl:pb-16 xl:pl-16 xl:pr-0">
-        <ResponsiveImage srcs={STATEMENT_IMAGES} />
+        <ResponsiveImage srcs={images} />
         {/* Bottom-weighted on tablet/mobile; left-weighted on desktop */}
         <div
           className="absolute inset-0 xl:hidden"
@@ -83,12 +85,12 @@ export function WhyWeExist() {
               "linear-gradient(90deg, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0) 60%)",
           }}
         />
-        <p className={`${EYEBROW} relative text-white`}>Why we exist</p>
+        <p className={`${EYEBROW} relative text-white`}>{eyebrow}</p>
         <h2
           id="why-title"
           className="relative text-[24px] font-semibold leading-[1.2] text-white md:text-[32px] xl:w-[620px] xl:text-[48px]"
         >
-          To end Africa’s reliance on tokunbo, by building brand-new vehicles here.
+          {heading}
         </h2>
       </div>
     </section>
@@ -98,33 +100,33 @@ export function WhyWeExist() {
 /* ------------------------- Mission, vision, objective ----------------------- */
 
 // Stand-ins for the three Figma pillar icons (lucide, matched by meaning)
-const PILLAR_ICON: Record<(typeof PILLARS)[number]["id"], ReactNode> = {
-  mission: <Globe aria-hidden="true" />,
-  vision: <Eye aria-hidden="true" />,
-  objective: <ShieldCheck aria-hidden="true" />,
+const PILLAR_ICON: Record<PillarIcon, ReactNode> = {
+  globe: <Globe aria-hidden="true" />,
+  eye: <Eye aria-hidden="true" />,
+  shield: <ShieldCheck aria-hidden="true" />,
 };
 
-export function Pillars() {
+export function Pillars({ eyebrow, heading, items }: AboutContent["pillars"] = ABOUT_DEFAULTS.pillars) {
   return (
     <section
       aria-labelledby="pillars-title"
       className="flex flex-col gap-5 px-6 pt-16 md:pt-24 xl:gap-10 xl:px-8 xl:pt-28"
     >
       <div className="flex flex-col gap-[10px] xl:gap-3 xl:pl-16">
-        <p className={`${EYEBROW} text-ivm-blue`}>What drives us</p>
+        <p className={`${EYEBROW} text-ivm-blue`}>{eyebrow}</p>
         <h2 id="pillars-title" className={H2}>
-          Built for African roads
+          {heading}
         </h2>
       </div>
 
       <div className="contents xl:flex xl:items-stretch xl:gap-8">
-        {PILLARS.map((pillar) => (
+        {items.map((pillar, i) => (
           <article
-            key={pillar.id}
+            key={`${pillar.title}-${i}`}
             className="flex flex-col gap-3 rounded-[12px] bg-ivm-n50 p-6 xl:min-w-0 xl:flex-1 xl:gap-4 xl:p-8"
           >
             <span className="text-ivm-blue [&>svg]:size-[26px] xl:[&>svg]:size-7 [&>svg]:stroke-[1.75]">
-              {PILLAR_ICON[pillar.id]}
+              {PILLAR_ICON[pillar.icon]}
             </span>
             <h3 className="text-[20px] font-semibold leading-[1.3] text-ivm-n900 md:text-[24px] md:leading-[1.2]">
               {pillar.title}
@@ -139,7 +141,12 @@ export function Pillars() {
 
 /* --------------------------------- Final CTA -------------------------------- */
 
-export function AboutCta() {
+export function AboutCta({
+  heading,
+  text,
+  primaryButton,
+  secondaryButton,
+}: AboutContent["cta"] = ABOUT_DEFAULTS.cta) {
   const btn =
     "flex h-11 items-center justify-center whitespace-nowrap rounded-[4px] text-[14px] font-semibold leading-[1.4] transition-opacity hover:opacity-90";
   return (
@@ -149,23 +156,23 @@ export function AboutCta() {
           id="cta-title"
           className="w-full text-center text-[24px] font-semibold leading-[1.2] text-ivm-n900 md:text-[32px] xl:text-[48px]"
         >
-          Drive something made at home
+          {heading}
         </h2>
         <p className="w-full text-center text-[14px] leading-[1.4] text-ivm-n600 md:text-[16px] xl:text-[20px]">
-          Explore the range, or visit a showroom near you.
+          {text}
         </p>
         <div className="flex w-full flex-col gap-[10px] pt-2 md:flex-row md:gap-3 xl:w-auto xl:gap-4 xl:pt-4">
           <Link
-            href="/vehicles"
+            href={primaryButton.href}
             className={`${btn} w-full bg-ivm-blue text-white md:flex-1 xl:w-[220px] xl:flex-none`}
           >
-            Explore Vehicles
+            {primaryButton.label}
           </Link>
           <Link
-            href="/contact#showrooms"
+            href={secondaryButton.href}
             className={`${btn} w-full border border-ivm-n200 bg-white text-ivm-n900 md:flex-1 xl:w-[220px] xl:flex-none`}
           >
-            Find a Showroom
+            {secondaryButton.label}
           </Link>
         </div>
       </div>

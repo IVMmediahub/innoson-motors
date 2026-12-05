@@ -1392,11 +1392,114 @@ export interface HomePage {
   createdAt?: string | null;
 }
 /**
+ * Everything on the About page (/about).
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "about-page".
  */
 export interface AboutPage {
   id: number;
+  /**
+   * Everything on the About page. Changes appear on the live site within about a minute of saving. Cleared text falls back to the original wording.
+   */
+  content?: {
+    heroEyebrow?: string | null;
+    heroHeadline?: string | null;
+    heroText?: string | null;
+    /**
+     * A wide photo, ideally 2880 × 1440. Leave empty to keep the current photo.
+     */
+    heroImage?: (number | null) | Media;
+    /**
+     * Optional. A tall photo, ideally 1080 × 1350, with the subject in the upper half. Leave empty to keep the current photo.
+     */
+    heroImageMobile?: (number | null) | Media;
+    /**
+     * Up to 4. Numbers like 2007 or 7+ roll up like a counter.
+     */
+    stats?:
+      | {
+          value: string;
+          label: string;
+          id?: string | null;
+        }[]
+      | null;
+    chairmanEyebrow?: string | null;
+    chairmanHeading?: string | null;
+    chairmanText?: string | null;
+    chairmanName?: string | null;
+    chairmanTitle?: string | null;
+    /**
+     * A wide photo, ideally 1440 × 920. Leave empty to keep the current photo.
+     */
+    chairmanPoster?: (number | null) | Media;
+    /**
+     * The web address of an .mp4 file, for example one uploaded to Cloudinary. Keep it under about 30 MB.
+     */
+    chairmanVideoUrl?: string | null;
+    storyEyebrow?: string | null;
+    storyHeading?: string | null;
+    storyBeginningHeading?: string | null;
+    /**
+     * Leave a blank line between paragraphs.
+     */
+    storyBeginning?: string | null;
+    storyPresentHeading?: string | null;
+    /**
+     * Leave a blank line between paragraphs.
+     */
+    storyPresent?: string | null;
+    storyQuote?: string | null;
+    whyEyebrow?: string | null;
+    whyHeading?: string | null;
+    /**
+     * A wide photo, ideally 2752 × 1200. Leave empty to keep the current photo.
+     */
+    whyImage?: (number | null) | Media;
+    /**
+     * Optional. Ideally 1080 × 1260, subject in the upper half. Leave empty to keep the current photo.
+     */
+    whyImageMobile?: (number | null) | Media;
+    pillarsEyebrow?: string | null;
+    pillarsHeading?: string | null;
+    pillars?:
+      | {
+          title: string;
+          icon?: ('globe' | 'eye' | 'shield') | null;
+          body: string;
+          id?: string | null;
+        }[]
+      | null;
+    milestonesEyebrow?: string | null;
+    milestonesHeading?: string | null;
+    /**
+     * Shown left to right in this order.
+     */
+    milestones?:
+      | {
+          year: string;
+          title: string;
+          body: string;
+          id?: string | null;
+        }[]
+      | null;
+    ctaHeading?: string | null;
+    ctaText?: string | null;
+    ctaPrimary?: {
+      label?: string | null;
+      /**
+       * A page on this site such as /vehicles, or a full web address.
+       */
+      href?: string | null;
+    };
+    ctaSecondary?: {
+      label?: string | null;
+      /**
+       * A page on this site such as /vehicles, or a full web address.
+       */
+      href?: string | null;
+    };
+  };
   heading?: string | null;
   intro?: {
     root: {
@@ -1450,6 +1553,8 @@ export interface AboutPage {
   createdAt?: string | null;
 }
 /**
+ * Contact details used across the site, and everything on the Contact page (/contact).
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "contact-info".
  */
@@ -1481,6 +1586,38 @@ export interface ContactInfo {
         id?: string | null;
       }[]
     | null;
+  /**
+   * Headings, text and the banner photo on the Contact page. Phone numbers, email, address and social links are the fields above; showrooms are under Dealerships. Cleared text falls back to the original wording.
+   */
+  content?: {
+    heroEyebrow?: string | null;
+    heroHeading?: string | null;
+    heroText?: string | null;
+    /**
+     * A wide photo, ideally 2752 × 920. Leave empty to keep the current photo.
+     */
+    heroImage?: (number | null) | Media;
+    /**
+     * Optional. Ideally 1200 × 760. Without it, phones crop the computer photo.
+     */
+    heroImageMobile?: (number | null) | Media;
+    heroImageAlt?: string | null;
+    getInTouchHeading?: string | null;
+    getInTouchText?: string | null;
+    phonesLabel?: string | null;
+    emailLabel?: string | null;
+    addressLabel?: string | null;
+    formHeading?: string | null;
+    formButtonLabel?: string | null;
+    formNote?: string | null;
+    showroomsEyebrow?: string | null;
+    showroomsHeading?: string | null;
+    factoryKind?: string | null;
+    factoryCity?: string | null;
+    factoryState?: string | null;
+    factoryPhone?: string | null;
+    followHeading?: string | null;
+  };
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -1671,6 +1808,74 @@ export interface HomePageSelect<T extends boolean = true> {
  * via the `definition` "about-page_select".
  */
 export interface AboutPageSelect<T extends boolean = true> {
+  content?:
+    | T
+    | {
+        heroEyebrow?: T;
+        heroHeadline?: T;
+        heroText?: T;
+        heroImage?: T;
+        heroImageMobile?: T;
+        stats?:
+          | T
+          | {
+              value?: T;
+              label?: T;
+              id?: T;
+            };
+        chairmanEyebrow?: T;
+        chairmanHeading?: T;
+        chairmanText?: T;
+        chairmanName?: T;
+        chairmanTitle?: T;
+        chairmanPoster?: T;
+        chairmanVideoUrl?: T;
+        storyEyebrow?: T;
+        storyHeading?: T;
+        storyBeginningHeading?: T;
+        storyBeginning?: T;
+        storyPresentHeading?: T;
+        storyPresent?: T;
+        storyQuote?: T;
+        whyEyebrow?: T;
+        whyHeading?: T;
+        whyImage?: T;
+        whyImageMobile?: T;
+        pillarsEyebrow?: T;
+        pillarsHeading?: T;
+        pillars?:
+          | T
+          | {
+              title?: T;
+              icon?: T;
+              body?: T;
+              id?: T;
+            };
+        milestonesEyebrow?: T;
+        milestonesHeading?: T;
+        milestones?:
+          | T
+          | {
+              year?: T;
+              title?: T;
+              body?: T;
+              id?: T;
+            };
+        ctaHeading?: T;
+        ctaText?: T;
+        ctaPrimary?:
+          | T
+          | {
+              label?: T;
+              href?: T;
+            };
+        ctaSecondary?:
+          | T
+          | {
+              label?: T;
+              href?: T;
+            };
+      };
   heading?: T;
   intro?: T;
   qualityPolicyHeading?: T;
@@ -1726,6 +1931,31 @@ export interface ContactInfoSelect<T extends boolean = true> {
         url?: T;
         order?: T;
         id?: T;
+      };
+  content?:
+    | T
+    | {
+        heroEyebrow?: T;
+        heroHeading?: T;
+        heroText?: T;
+        heroImage?: T;
+        heroImageMobile?: T;
+        heroImageAlt?: T;
+        getInTouchHeading?: T;
+        getInTouchText?: T;
+        phonesLabel?: T;
+        emailLabel?: T;
+        addressLabel?: T;
+        formHeading?: T;
+        formButtonLabel?: T;
+        formNote?: T;
+        showroomsEyebrow?: T;
+        showroomsHeading?: T;
+        factoryKind?: T;
+        factoryCity?: T;
+        factoryState?: T;
+        factoryPhone?: T;
+        followHeading?: T;
       };
   updatedAt?: T;
   createdAt?: T;
