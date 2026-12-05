@@ -68,8 +68,9 @@ const G80_PHOTOS = {
   front: "/images/g80/g80-front.png",
   grille: "/images/g80/g80-grille-headlights.png",
   rear: "/images/g80/g80-rear.png",
-  consoleWide: "/images/g80/g80-console-wide.png",
-  consoleMobile: "/images/g80/g80-console-mobile.png",
+  dashboardWide: "/images/g80/g80-dashboard-wide.png",
+  dashboardMobile: "/images/g80/g80-dashboard-mobile.png",
+  terrainSelector: "/images/g80/g80-terrain-selector.png",
 };
 
 const CARIS = {
@@ -389,15 +390,17 @@ export function buildVehicleDetail(model: ModelDetailDTO): VehicleDetailContent 
 
   const interiorFeatured =
     galleryImage(4) ??
-    (isCaris ? CARIS_PHOTOS.dashboard : isG80 ? G80_PHOTOS.consoleWide : "/images/interior-hero.jpg");
-  const interiorMobile = isG80 && !galleryImage(4) ? G80_PHOTOS.consoleMobile : undefined;
-  // The G80 has one interior photo so far (the terrain selector), so it shows no cards
-  // until more are added in the admin gallery.
+    (isCaris ? CARIS_PHOTOS.dashboard : isG80 ? G80_PHOTOS.dashboardWide : "/images/interior-hero.jpg");
+  const interiorMobile = isG80 && !galleryImage(4) ? G80_PHOTOS.dashboardMobile : undefined;
+  // G80: the dashboard is the banner and the terrain selector a full-width card below it.
   const interiorPhotos: DetailPhoto[] = isG80
-    ? [5, 6].flatMap((i) => {
-        const image = galleryImage(i);
-        return image ? [{ image, caption: gallery[i]?.caption ?? "" }] : [];
-      })
+    ? [
+        {
+          image: galleryImage(5) ?? G80_PHOTOS.terrainSelector,
+          caption: gallery[5]?.caption ?? "4x4 terrain selector: 2H, 4H and 4L",
+        },
+        ...(galleryImage(6) ? [{ image: galleryImage(6)!, caption: gallery[6]?.caption ?? "" }] : []),
+      ]
     : [
     {
       image: galleryImage(5) ?? (isCaris ? CARIS_PHOTOS.seats : "/images/interior-detail-1.png"),
@@ -452,14 +455,13 @@ export function buildVehicleDetail(model: ModelDetailDTO): VehicleDetailContent 
     },
     interior: {
       eyebrow: "Interior design",
-      heading:
-        isG80 && !galleryImage(4) ? "Take control of every terrain." : "Thoughtful details, all around you.",
+      heading: "Thoughtful details, all around you.",
       featuredImage: interiorFeatured,
       featuredImageMobile: interiorMobile,
       // The dashboard photo keeps the steering wheel and screen in view on phones
       featuredMobileFocus: isCaris && !galleryImage(4) ? "32% 50%" : undefined,
       tone: "dark",
-      photoShape: isCaris || isG80 ? "portrait" : "landscape",
+      photoShape: isCaris ? "portrait" : "landscape",
       photos: interiorPhotos,
     },
     video: {
