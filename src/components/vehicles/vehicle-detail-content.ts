@@ -61,6 +61,17 @@ const CARIS_PHOTOS = {
   console: "/images/caris/caris-console.jpg",
 };
 
+/** G80 photography (public/images/g80), used wherever the admin leaves a slot empty. */
+const G80_PHOTOS = {
+  exteriorWide: "/images/g80/g80-exterior-side-wide.png",
+  exteriorMobile: "/images/g80/g80-exterior-side-mobile.png",
+  front: "/images/g80/g80-front.png",
+  grille: "/images/g80/g80-grille-headlights.png",
+  rear: "/images/g80/g80-rear.png",
+  consoleWide: "/images/g80/g80-console-wide.png",
+  consoleMobile: "/images/g80/g80-console-mobile.png",
+};
+
 const CARIS = {
   eyebrow: "Sedan · Bold and elegant",
   description: "Long-journey experience with short commute convenience.",
@@ -220,6 +231,7 @@ export function heroStyleFor(model: Pick<ModelDetailDTO, "slug" | "heroStyle" | 
  */
 export function buildVehicleDetail(model: ModelDetailDTO): VehicleDetailContent {
   const isCaris = model.slug === "caris";
+  const isG80 = model.slug === "g80";
   const name = isCaris ? "IVM Caris" : displayName(model.name);
   const gallery = model.gallery ?? [];
   const descriptionPlain = lexicalParagraphs(model.description);
@@ -348,9 +360,17 @@ export function buildVehicleDetail(model: ModelDetailDTO): VehicleDetailContent 
 
   // The Caris has its own studio photography; other models fall back to the generic set.
   const exteriorFeatured =
-    galleryImage(1) ?? (isCaris ? CARIS_PHOTOS.exteriorWide : "/images/exterior-hero.png");
+    galleryImage(1) ??
+    (isCaris ? CARIS_PHOTOS.exteriorWide : isG80 ? G80_PHOTOS.exteriorWide : "/images/exterior-hero.png");
   const exteriorIsStudio = isCaris && !galleryImage(1);
-  const exteriorPhotos: DetailPhoto[] = isCaris
+  const exteriorMobile = isG80 && !galleryImage(1) ? G80_PHOTOS.exteriorMobile : undefined;
+  const exteriorPhotos: DetailPhoto[] = isG80
+    ? [
+        { image: galleryImage(2) ?? G80_PHOTOS.front, caption: gallery[2]?.caption ?? "Commanding presence" },
+        { image: galleryImage(3) ?? G80_PHOTOS.grille, caption: gallery[3]?.caption ?? "Adaptive LED headlamps" },
+        { image: G80_PHOTOS.rear, caption: "Rear-mounted spare wheel" },
+      ]
+    : isCaris
     ? [
         { image: galleryImage(2) ?? CARIS_PHOTOS.headlight, caption: gallery[2]?.caption ?? "LED headlights" },
         { image: galleryImage(3) ?? CARIS_PHOTOS.rear, caption: gallery[3]?.caption ?? "Rear design" },
@@ -368,8 +388,17 @@ export function buildVehicleDetail(model: ModelDetailDTO): VehicleDetailContent 
       ];
 
   const interiorFeatured =
-    galleryImage(4) ?? (isCaris ? CARIS_PHOTOS.dashboard : "/images/interior-hero.jpg");
-  const interiorPhotos: DetailPhoto[] = [
+    galleryImage(4) ??
+    (isCaris ? CARIS_PHOTOS.dashboard : isG80 ? G80_PHOTOS.consoleWide : "/images/interior-hero.jpg");
+  const interiorMobile = isG80 && !galleryImage(4) ? G80_PHOTOS.consoleMobile : undefined;
+  // The G80 has one interior photo so far (the terrain selector), so it shows no cards
+  // until more are added in the admin gallery.
+  const interiorPhotos: DetailPhoto[] = isG80
+    ? [5, 6].flatMap((i) => {
+        const image = galleryImage(i);
+        return image ? [{ image, caption: gallery[i]?.caption ?? "" }] : [];
+      })
+    : [
     {
       image: galleryImage(5) ?? (isCaris ? CARIS_PHOTOS.seats : "/images/interior-detail-1.png"),
       caption: gallery[5]?.caption ?? (isCaris ? "Air-conditioned leather seats" : "Comfortable seating"),
@@ -378,7 +407,7 @@ export function buildVehicleDetail(model: ModelDetailDTO): VehicleDetailContent 
       image: galleryImage(6) ?? (isCaris ? CARIS_PHOTOS.console : "/images/interior-detail-2.png"),
       caption: gallery[6]?.caption ?? (isCaris ? "10-inch multimedia and controls" : "Intuitive controls"),
     },
-  ];
+    ];
 
   const technology =
     isCaris || technologyFeatures.length === 0
@@ -416,18 +445,21 @@ export function buildVehicleDetail(model: ModelDetailDTO): VehicleDetailContent 
       eyebrow: "Exterior design",
       heading: "The bold experience.",
       featuredImage: exteriorFeatured,
+      featuredImageMobile: exteriorMobile,
       tone: exteriorIsStudio ? "light" : "dark",
-      photoShape: isCaris ? "portrait" : "landscape",
+      photoShape: isCaris || isG80 ? "portrait" : "landscape",
       photos: exteriorPhotos,
     },
     interior: {
       eyebrow: "Interior design",
-      heading: "Thoughtful details, all around you.",
+      heading:
+        isG80 && !galleryImage(4) ? "Take control of every terrain." : "Thoughtful details, all around you.",
       featuredImage: interiorFeatured,
+      featuredImageMobile: interiorMobile,
       // The dashboard photo keeps the steering wheel and screen in view on phones
       featuredMobileFocus: isCaris && !galleryImage(4) ? "32% 50%" : undefined,
       tone: "dark",
-      photoShape: isCaris ? "portrait" : "landscape",
+      photoShape: isCaris || isG80 ? "portrait" : "landscape",
       photos: interiorPhotos,
     },
     video: {
