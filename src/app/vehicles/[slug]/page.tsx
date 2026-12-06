@@ -1,10 +1,19 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import RevampNav from "@/components/revamp/RevampNav";
 import RevampFooter from "@/components/revamp/RevampFooter";
 import VehicleDetailPage from "@/components/vehicles/VehicleDetailPage";
 import { heroStyleFor } from "@/components/vehicles/vehicle-detail-content";
 import { getModelBySlugOrNotFound, getPublishedModels } from "@/server/models";
+
+/** "IVM%20LINK" -> "IVM LINK"; leaves already-decoded or malformed values alone. */
+function decodeSlug(raw: string): string {
+  try {
+    return decodeURIComponent(raw);
+  } catch {
+    return raw;
+  }
+}
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -22,7 +31,7 @@ export async function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const { slug } = await params;
+  const slug = decodeSlug((await params).slug);
   try {
     const doc = await getModelBySlugOrNotFound(slug);
     return {
@@ -43,12 +52,16 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 }
 
 export default async function ModelDetailRoute({ params }: PageProps) {
-  const { slug } = await params;
+  const slug = decodeSlug((await params).slug);
   let model;
   try {
     model = await getModelBySlugOrNotFound(slug);
   } catch {
     notFound();
+  }
+  // Old or hand-typed addresses (/vehicles/IVM%20LINK) move to the clean one
+  if (model.slug && slug !== model.slug) {
+    permanentRedirect(`/vehicles/${model.slug}`);
   }
   return (
     <div className="flex min-h-screen flex-col bg-white font-[family-name:var(--font-ivm-inter)]">
