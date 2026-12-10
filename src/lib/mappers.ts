@@ -1,3 +1,4 @@
+import { slugify } from './slug'
 import type {
   AboutPageDTO,
   AuthorDTO,
@@ -46,7 +47,8 @@ export function toModelListItemDTO(doc: unknown): ModelListItemDTO {
   return {
     id: String(d.id),
     name: d.name as string,
-    slug: d.slug as string,
+    // Links always use the clean URL form ("IVM LINK" -> "ivm-link")
+    slug: slugify(String(d.slug ?? '')),
     tagline: (d.tagline as string) ?? null,
     summary: (d.summary as string) ?? null,
     category: {

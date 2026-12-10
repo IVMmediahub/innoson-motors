@@ -1,5 +1,6 @@
 import { revalidateTag, revalidatePath } from 'next/cache'
 import type { CollectionAfterChangeHook, CollectionAfterDeleteHook, GlobalAfterChangeHook } from 'payload'
+import { slugify } from './slug'
 
 export const REVALIDATE_TAGS = {
   categories: 'categories',
@@ -75,6 +76,8 @@ export const revalidateModels: CollectionAfterChangeHook & CollectionAfterDelete
     safeRevalidatePath('/vehicles')
     if (doc && typeof doc.slug === 'string') {
       safeRevalidatePath(`/vehicles/${doc.slug}`)
+      const clean = slugify(doc.slug)
+      if (clean && clean !== doc.slug) safeRevalidatePath(`/vehicles/${clean}`)
     }
   } catch {
     /* noop */

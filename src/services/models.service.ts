@@ -1,4 +1,5 @@
 import 'server-only'
+import { slugify } from '@/lib/slug'
 import { getPayloadClient } from '@/lib/getPayloadClient'
 import {
   toCategoryDTO,
@@ -105,18 +106,34 @@ export async function getModelBySlug(
   slug: string,
 ): Promise<ModelDetailDTO | null> {
   const payload = await getPayloadClient()
-  const result = await payload.find({
+  const findPublished = async (where: Where) =>
+    (
+      await payload.find({
+        collection: 'models',
+        where: { and: [where, { _status: { equals: 'published' } }] },
+        limit: 1,
+        depth: 2,
+      })
+    ).docs[0]
+
+  const exact = await findPublished({ slug: { equals: slug } })
+  if (exact) return toModelDetailDTO(exact)
+
+  // Slugs saved before they were cleaned up automatically (e.g. "IVM LINK")
+  // still open at their clean address (/vehicles/ivm-link) and vice versa.
+  const wanted = slugify(slug)
+  if (!wanted) return null
+  const all = await payload.find({
     collection: 'models',
-    where: {
-      and: [
-        { slug: { equals: slug } },
-        { _status: { equals: 'published' } },
-      ],
-    },
-    limit: 1,
-    depth: 2,
+    where: { _status: { equals: 'published' } },
+    limit: 500,
+    depth: 0,
+    select: { slug: true },
   })
-  return result.docs[0] ? toModelDetailDTO(result.docs[0]) : null
+  const match = all.docs.find((d) => slugify(String((d as { slug?: unknown }).slug ?? '')) === wanted)
+  if (!match) return null
+  const doc = await findPublished({ id: { equals: match.id } })
+  return doc ? toModelDetailDTO(doc) : null
 }
 
 export async function modelExistsAndPublished(

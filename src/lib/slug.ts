@@ -14,19 +14,19 @@ export function slugify(input: string): string {
 export function autoSlugFrom(sourceField: string, slugField = 'slug'): CollectionBeforeValidateHook {
   return ({ data, operation, originalDoc }) => {
     if (!data) return data
+    const record = data as Record<string, unknown>
+    const typed = record[slugField]
+    const source = record[sourceField]
 
-    const currentSlug = (data as Record<string, unknown>)[slugField] as string | undefined
-    const source = (data as Record<string, unknown>)[sourceField] as string | undefined
-
-    if (operation === 'create') {
-      if (!currentSlug && source) {
-        ;(data as Record<string, unknown>)[slugField] = slugify(source)
-      }
-    } else if (operation === 'update') {
-      const wasEmpty = !originalDoc || !(originalDoc as Record<string, unknown>)[slugField]
-      if ((wasEmpty || !currentSlug) && source) {
-        ;(data as Record<string, unknown>)[slugField] = slugify(source)
-      }
+    if (typeof typed === 'string' && typed.trim()) {
+      // A typed slug is kept, but cleaned into a URL-safe form, so
+      // "IVM LINK" is saved as "ivm-link" instead of breaking the page link.
+      record[slugField] = slugify(typed) || (typeof source === 'string' ? slugify(source) : typed)
+    } else if (typeof source === 'string' && source) {
+      // An update that leaves the slug out keeps the saved one
+      const saved = (originalDoc as Record<string, unknown> | undefined)?.[slugField]
+      const keepSaved = operation === 'update' && !(slugField in record) && saved
+      if (!keepSaved) record[slugField] = slugify(source)
     }
 
     return data

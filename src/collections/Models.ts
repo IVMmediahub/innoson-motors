@@ -40,7 +40,7 @@ export const Models: CollectionConfig = {
       unique: true,
       admin: {
         position: 'sidebar',
-        description: 'URL-safe id, e.g. "g80". Auto-generated from name.',
+        description: 'Web address of the page, e.g. "g80" gives /vehicles/g80. Leave blank to make it from the name. Capitals and spaces are cleaned up on save ("IVM LINK" becomes "ivm-link").',
       },
     },
     {
