@@ -519,6 +519,12 @@ export function buildVehicleDetail(model: ModelDetailDTO): VehicleDetailContent 
       heading: page?.ctaHeading ?? `Own the ${name}`,
       body: page?.ctaBody ?? "Get a quote, or visit a showroom and drive it first.",
     },
-    brochureUrl: model.brochure?.url ?? null,
+    brochureUrl: pdfUrl(model.brochure?.url),
   };
+}
+
+/** The uploaded brochure, if it is a PDF (an image picked by mistake is ignored). */
+function pdfUrl(url: string | null | undefined): string | null {
+  if (!url) return null;
+  return /\.pdf(?:$|[?#])/i.test(url) ? url : null;
 }

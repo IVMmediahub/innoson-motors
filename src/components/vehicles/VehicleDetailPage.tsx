@@ -850,6 +850,17 @@ function DrivingVideo({
   );
 }
 
+/**
+ * Cloudinary serves a file as a download (with a tidy file name) when the
+ * fl_attachment flag is in its URL. Other hosts get the URL unchanged.
+ */
+function attachmentUrl(url: string, fileName: string): string {
+  const name = fileName.replace(/\.pdf$/i, "").replace(/[^a-z0-9-]/gi, "-");
+  return url.includes("res.cloudinary.com/") && url.includes("/upload/")
+    ? url.replace("/upload/", `/upload/fl_attachment:${name}/`)
+    : url;
+}
+
 function BrochureButton({ content }: { content: VehicleDetailContent }) {
   const [status, setStatus] = useState<"idle" | "working" | "error">("idle");
 
@@ -858,8 +869,20 @@ function BrochureButton({ content }: { content: VehicleDetailContent }) {
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "")}-brochure.pdf`;
 
+  // An uploaded PDF (Vehicle → Brochure in the admin) is sent as-is.
+  const uploadedPdf = content.brochureUrl ? attachmentUrl(content.brochureUrl, fileName) : null;
+
   const download = async () => {
     if (status === "working") return;
+    if (uploadedPdf) {
+      const link = document.createElement("a");
+      link.href = uploadedPdf;
+      link.rel = "noopener";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      return;
+    }
     setStatus("working");
 
     try {
