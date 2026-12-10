@@ -188,7 +188,10 @@ export const Models: CollectionConfig = {
       name: 'brochure',
       type: 'upload',
       relationTo: 'media',
-      admin: { description: 'Optional downloadable PDF brochure.' },
+      admin: {
+        description:
+          'Optional PDF brochure. When set, "Download Brochure" sends this file; when empty, the site builds a PDF from the page. Must be a PDF.',
+      },
     },
     {
       name: 'basePrice',
