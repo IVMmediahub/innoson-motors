@@ -15,12 +15,12 @@ import {
 } from "./vehicle-detail-content";
 
 const SECTIONS = [
-  { id: "colours", label: "Colours" },
-  { id: "overview", label: "Overview" },
-  { id: "exterior", label: "Exterior" },
-  { id: "interior", label: "Interior" },
-  { id: "video", label: "Video" },
-  { id: "technology", label: "Technology" },
+  { id: "colours", labelKey: "navColours" },
+  { id: "overview", labelKey: "navOverview" },
+  { id: "exterior", labelKey: "navExterior" },
+  { id: "interior", labelKey: "navInterior" },
+  { id: "video", labelKey: "navVideo" },
+  { id: "technology", labelKey: "navTechnology" },
 ] as const;
 
 type SectionId = (typeof SECTIONS)[number]["id"];
@@ -181,13 +181,13 @@ export default function VehicleDetailPage({ model }: { model: ModelDetailDTO }) 
                 onClick={openQuote}
                 className="flex h-11 w-full items-center justify-center rounded-[4px] bg-ivm-blue text-[14px] font-semibold leading-[1.4] text-white transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white lg:h-10 lg:w-[220px]"
               >
-                Order Now
+                {content.labels.orderButton}
               </button>
               <Link
                 href="/book-a-test-drive"
                 className="flex h-11 w-full items-center justify-center rounded-[4px] bg-white text-[14px] font-semibold leading-[1.4] text-ivm-n900 transition-colors hover:bg-ivm-n50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white lg:h-10 lg:w-[220px]"
               >
-                Book a Test Drive
+                {content.labels.testDriveButton}
               </Link>
             </div>
           </div>
@@ -217,7 +217,7 @@ export default function VehicleDetailPage({ model }: { model: ModelDetailDTO }) 
                       isActive ? "text-ivm-n900" : "text-ivm-n600 hover:text-ivm-n900"
                     }`}
                   >
-                    {section.label}
+                    {content.labels[section.labelKey]}
                     <span
                       className={`absolute inset-x-0 bottom-0 h-[2px] bg-ivm-blue transition-opacity ${
                         isActive ? "opacity-100" : "opacity-0"
@@ -235,7 +235,7 @@ export default function VehicleDetailPage({ model }: { model: ModelDetailDTO }) 
                 onClick={openQuote}
                 className="flex h-9 w-[140px] items-center justify-center rounded-[4px] bg-ivm-blue text-[14px] font-semibold leading-[1.4] text-white transition-opacity hover:opacity-90"
               >
-                Order Now
+                {content.labels.orderButton}
               </button>
             </div>
           </div>
@@ -258,10 +258,10 @@ export default function VehicleDetailPage({ model }: { model: ModelDetailDTO }) 
 
           <div className="flex w-full flex-col items-start gap-4 lg:max-w-[436px] lg:flex-1 lg:gap-5">
             <p className="text-[12px] font-semibold uppercase leading-[15px] tracking-[0.12em] text-ivm-blue">
-              Colours
+              {content.labels.coloursEyebrow}
             </p>
             <h2 className="text-[24px] font-semibold leading-[1.2] text-ivm-n900 lg:text-[48px]">
-              Choose your look
+              {content.labels.coloursHeading}
             </h2>
 
             <p className="text-[16px] leading-[1.4] text-ivm-n600">
@@ -302,7 +302,7 @@ export default function VehicleDetailPage({ model }: { model: ModelDetailDTO }) 
             </div>
 
             <p className="text-[14px] leading-[1.4] text-ivm-n500">
-              Colour availability varies by showroom.
+              {content.labels.coloursNote}
             </p>
           </div>
         </section>
@@ -313,7 +313,7 @@ export default function VehicleDetailPage({ model }: { model: ModelDetailDTO }) 
           className="mx-auto flex w-full max-w-[1440px] scroll-mt-[116px] flex-col items-start gap-4 px-4 pt-16 lg:px-8 lg:pt-24"
         >
           <p className="text-[12px] font-semibold uppercase leading-[15px] tracking-[0.12em] text-ivm-blue">
-            Overview
+            {content.labels.overviewEyebrow}
           </p>
           <h2 className="text-[24px] font-semibold leading-[1.2] text-ivm-n900 lg:text-[48px]">
             {content.overviewHeading}
@@ -329,7 +329,7 @@ export default function VehicleDetailPage({ model }: { model: ModelDetailDTO }) 
         <section className="mx-auto w-full max-w-[1440px] px-4 pb-12 pt-10 lg:px-8 lg:pb-16 lg:pt-14">
           <div className="divide-y divide-ivm-n100">
             <AccordionItem
-              title="Design"
+              title={content.labels.designTitle}
               open={openAccordion === "design"}
               onToggle={() =>
                 setOpenAccordion(openAccordion === "design" ? null : "design")
@@ -339,7 +339,7 @@ export default function VehicleDetailPage({ model }: { model: ModelDetailDTO }) 
             </AccordionItem>
 
             <AccordionItem
-              title="Specifications"
+              title={content.labels.specsTitle}
               open={openAccordion === "specs"}
               onToggle={() => setOpenAccordion(openAccordion === "specs" ? null : "specs")}
             >
@@ -347,7 +347,7 @@ export default function VehicleDetailPage({ model }: { model: ModelDetailDTO }) 
             </AccordionItem>
 
             <AccordionItem
-              title="Technology"
+              title={content.labels.technologyTitle}
               open={openAccordion === "technology"}
               onToggle={() =>
                 setOpenAccordion(openAccordion === "technology" ? null : "technology")
@@ -412,7 +412,7 @@ export default function VehicleDetailPage({ model }: { model: ModelDetailDTO }) 
 
           <div className="flex w-full flex-col items-start gap-4 lg:flex-1 lg:gap-5">
             <p className="text-[12px] font-semibold uppercase leading-[15px] tracking-[0.12em] text-ivm-blue">
-              Technology
+              {content.labels.technologyEyebrow}
             </p>
             <h2 className="text-[24px] font-semibold leading-[1.2] text-ivm-n900 lg:text-[48px]">
               {content.technology.heading}
@@ -439,13 +439,13 @@ export default function VehicleDetailPage({ model }: { model: ModelDetailDTO }) 
                 onClick={openQuote}
                 className="flex h-11 w-full items-center justify-center rounded-[4px] bg-ivm-blue text-[14px] font-semibold leading-[1.4] text-white transition-opacity hover:opacity-90 lg:h-10 lg:w-[220px]"
               >
-                Order Now
+                {content.labels.orderButton}
               </button>
               <Link
                 href="/book-a-test-drive"
                 className="flex h-11 w-full items-center justify-center rounded-[4px] border border-ivm-n200 bg-white text-[14px] font-semibold leading-[1.4] text-ivm-n900 transition-colors hover:bg-ivm-n50 lg:h-10 lg:w-[220px]"
               >
-                Book a Test Drive
+                {content.labels.testDriveButton}
               </Link>
             </div>
           </div>
@@ -605,13 +605,13 @@ function StudioHero({ content, onOrder }: { content: VehicleDetailContent; onOrd
               onClick={onOrder}
               className="flex h-11 w-full items-center justify-center rounded-[4px] bg-ivm-blue text-[14px] font-semibold leading-[1.4] text-white transition-opacity hover:opacity-90 lg:h-10 lg:w-[200px]"
             >
-              Order Now
+              {content.labels.orderButton}
             </button>
             <Link
               href="/book-a-test-drive"
               className="flex h-11 w-full items-center justify-center rounded-[4px] border border-ivm-n200 bg-white text-[14px] font-semibold leading-[1.4] text-ivm-n900 transition-colors hover:bg-ivm-n50 lg:h-10 lg:w-[200px]"
             >
-              Book a Test Drive
+              {content.labels.testDriveButton}
             </Link>
           </div>
         </div>
@@ -942,7 +942,7 @@ function BrochureButton({ content }: { content: VehicleDetailContent }) {
             className="size-[22px] shrink-0"
           />
         )}
-        {working ? "Preparing brochure…" : "Download Brochure (PDF)"}
+        {working ? "Preparing brochure…" : content.labels.brochureButton}
       </button>
 
       {status === "error" && (

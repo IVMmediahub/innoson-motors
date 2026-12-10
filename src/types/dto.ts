@@ -1,3 +1,5 @@
+import type { VehicleLabelKey } from '@/lib/vehicle-page-labels'
+
 export interface MediaDTO {
   id: string
   url: string
@@ -96,6 +98,8 @@ export interface ModelPageDTO {
   technologyFeatures: PageFeatureDTO[]
   ctaHeading: string | null
   ctaBody: string | null
+  /** Per-vehicle overrides of fixed page text; empty keys use the defaults. */
+  labels: Partial<Record<VehicleLabelKey, string>>
 }
 
 export interface ModelDetailDTO extends ModelListItemDTO {

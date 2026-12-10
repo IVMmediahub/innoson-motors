@@ -16,6 +16,11 @@ import type {
   SpecRowDTO,
   TagDTO,
 } from '@/types/dto'
+import {
+  VEHICLE_LABEL_DEFAULTS,
+  labelFieldName,
+  type VehicleLabelKey,
+} from './vehicle-page-labels'
 
 export function toMediaDTO(doc: unknown): MediaDTO | null {
   if (!doc || typeof doc !== 'object') return null
@@ -123,7 +128,17 @@ export function toModelPageDTO(value: unknown): ModelPageDTO {
     technologyFeatures: pageFeatures(p.technologyFeatures),
     ctaHeading: pageText(p.ctaHeading),
     ctaBody: pageText(p.ctaBody),
+    labels: pageLabels(p),
   }
+}
+
+function pageLabels(p: Record<string, unknown>): Partial<Record<VehicleLabelKey, string>> {
+  const out: Partial<Record<VehicleLabelKey, string>> = {}
+  for (const key of Object.keys(VEHICLE_LABEL_DEFAULTS) as VehicleLabelKey[]) {
+    const value = pageText(p[labelFieldName(key)])
+    if (value) out[key] = value
+  }
+  return out
 }
 
 export function toModelDetailDTO(doc: unknown): ModelDetailDTO {
