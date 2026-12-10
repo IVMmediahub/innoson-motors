@@ -607,6 +607,55 @@ BEGIN
 END
 $$;
 `,
+  // Vehicle page "Labels & buttons" tab (section names, headings, button text).
+  `
+DO $$
+BEGIN
+  PERFORM pg_advisory_xact_lock(hashtext('innoson:home_page_schema'));
+  IF to_regclass('"payload"."models"') IS NOT NULL
+    AND to_regclass('"payload"."_models_v"') IS NOT NULL
+    AND NOT EXISTS (
+      SELECT 1 FROM information_schema.columns
+      WHERE table_schema = 'payload' AND table_name = 'models' AND column_name = 'page_label_nav_colours'
+    ) THEN
+      ALTER TABLE "payload"."models" ADD COLUMN IF NOT EXISTS "page_label_nav_colours" varchar;
+      ALTER TABLE "payload"."models" ADD COLUMN IF NOT EXISTS "page_label_nav_overview" varchar;
+      ALTER TABLE "payload"."models" ADD COLUMN IF NOT EXISTS "page_label_nav_exterior" varchar;
+      ALTER TABLE "payload"."models" ADD COLUMN IF NOT EXISTS "page_label_nav_interior" varchar;
+      ALTER TABLE "payload"."models" ADD COLUMN IF NOT EXISTS "page_label_nav_video" varchar;
+      ALTER TABLE "payload"."models" ADD COLUMN IF NOT EXISTS "page_label_nav_technology" varchar;
+      ALTER TABLE "payload"."models" ADD COLUMN IF NOT EXISTS "page_label_colours_eyebrow" varchar;
+      ALTER TABLE "payload"."models" ADD COLUMN IF NOT EXISTS "page_label_colours_heading" varchar;
+      ALTER TABLE "payload"."models" ADD COLUMN IF NOT EXISTS "page_label_colours_note" varchar;
+      ALTER TABLE "payload"."models" ADD COLUMN IF NOT EXISTS "page_label_overview_eyebrow" varchar;
+      ALTER TABLE "payload"."models" ADD COLUMN IF NOT EXISTS "page_label_design_title" varchar;
+      ALTER TABLE "payload"."models" ADD COLUMN IF NOT EXISTS "page_label_specs_title" varchar;
+      ALTER TABLE "payload"."models" ADD COLUMN IF NOT EXISTS "page_label_technology_title" varchar;
+      ALTER TABLE "payload"."models" ADD COLUMN IF NOT EXISTS "page_label_technology_eyebrow" varchar;
+      ALTER TABLE "payload"."models" ADD COLUMN IF NOT EXISTS "page_label_order_button" varchar;
+      ALTER TABLE "payload"."models" ADD COLUMN IF NOT EXISTS "page_label_test_drive_button" varchar;
+      ALTER TABLE "payload"."models" ADD COLUMN IF NOT EXISTS "page_label_brochure_button" varchar;
+      ALTER TABLE "payload"."_models_v" ADD COLUMN IF NOT EXISTS "version_page_label_nav_colours" varchar;
+      ALTER TABLE "payload"."_models_v" ADD COLUMN IF NOT EXISTS "version_page_label_nav_overview" varchar;
+      ALTER TABLE "payload"."_models_v" ADD COLUMN IF NOT EXISTS "version_page_label_nav_exterior" varchar;
+      ALTER TABLE "payload"."_models_v" ADD COLUMN IF NOT EXISTS "version_page_label_nav_interior" varchar;
+      ALTER TABLE "payload"."_models_v" ADD COLUMN IF NOT EXISTS "version_page_label_nav_video" varchar;
+      ALTER TABLE "payload"."_models_v" ADD COLUMN IF NOT EXISTS "version_page_label_nav_technology" varchar;
+      ALTER TABLE "payload"."_models_v" ADD COLUMN IF NOT EXISTS "version_page_label_colours_eyebrow" varchar;
+      ALTER TABLE "payload"."_models_v" ADD COLUMN IF NOT EXISTS "version_page_label_colours_heading" varchar;
+      ALTER TABLE "payload"."_models_v" ADD COLUMN IF NOT EXISTS "version_page_label_colours_note" varchar;
+      ALTER TABLE "payload"."_models_v" ADD COLUMN IF NOT EXISTS "version_page_label_overview_eyebrow" varchar;
+      ALTER TABLE "payload"."_models_v" ADD COLUMN IF NOT EXISTS "version_page_label_design_title" varchar;
+      ALTER TABLE "payload"."_models_v" ADD COLUMN IF NOT EXISTS "version_page_label_specs_title" varchar;
+      ALTER TABLE "payload"."_models_v" ADD COLUMN IF NOT EXISTS "version_page_label_technology_title" varchar;
+      ALTER TABLE "payload"."_models_v" ADD COLUMN IF NOT EXISTS "version_page_label_technology_eyebrow" varchar;
+      ALTER TABLE "payload"."_models_v" ADD COLUMN IF NOT EXISTS "version_page_label_order_button" varchar;
+      ALTER TABLE "payload"."_models_v" ADD COLUMN IF NOT EXISTS "version_page_label_test_drive_button" varchar;
+      ALTER TABLE "payload"."_models_v" ADD COLUMN IF NOT EXISTS "version_page_label_brochure_button" varchar;
+  END IF;
+END
+$$;
+`,
 ]
 
 export async function ensureHomePageSchema(payload: Payload): Promise<void> {

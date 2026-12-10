@@ -1,4 +1,5 @@
 import type { ModelDetailDTO } from "@/types/dto";
+import { resolveVehicleLabels, type VehicleLabels } from "@/lib/vehicle-page-labels";
 
 export type DetailStat = { value: string; label: string };
 export type DetailFeature = { title: string; body: string };
@@ -46,6 +47,8 @@ export type VehicleDetailContent = {
   technology: { heading: string; body: string; image: string };
   cta: { heading: string; body: string };
   brochureUrl: string | null;
+  /** Section names, headings and button text (admin overrides filled with defaults). */
+  labels: VehicleLabels;
 };
 
 /** Figma "Vehicle Detail (IVM Caris)" copy, used verbatim for the Caris. */
@@ -520,6 +523,7 @@ export function buildVehicleDetail(model: ModelDetailDTO): VehicleDetailContent 
       body: page?.ctaBody ?? "Get a quote, or visit a showroom and drive it first.",
     },
     brochureUrl: pdfUrl(model.brochure?.url),
+    labels: resolveVehicleLabels(model.page?.labels),
   };
 }
 

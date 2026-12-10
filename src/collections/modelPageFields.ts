@@ -1,4 +1,9 @@
 import type { Field } from 'payload'
+import {
+  VEHICLE_LABEL_ADMIN,
+  VEHICLE_LABEL_DEFAULTS,
+  labelFieldName,
+} from '../lib/vehicle-page-labels'
 
 /**
  * "Vehicle page" fields on Models: every picture and piece of text on a vehicle's page.
@@ -221,6 +226,26 @@ export const modelPageFields: Field = {
             text('ctaHeading', 'Heading', `e.g. "Own the IVM G80". ${KEEP}`),
             textarea('ctaBody', 'Text'),
           ],
+        },
+        {
+          label: 'Labels & buttons',
+          description:
+            'Section names, small headings and button text on this vehicle’s page. Each field shows today’s text in grey; leave it empty to keep that text.',
+          fields: VEHICLE_LABEL_ADMIN.map(
+            (group): Field => ({
+              type: 'collapsible',
+              label: group.heading,
+              admin: { initCollapsed: false },
+              fields: group.fields.map(
+                ({ key, label }): Field => ({
+                  name: labelFieldName(key),
+                  label,
+                  type: 'text',
+                  admin: { placeholder: VEHICLE_LABEL_DEFAULTS[key] },
+                }),
+              ),
+            }),
+          ),
         },
       ],
     },
