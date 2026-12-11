@@ -656,6 +656,109 @@ BEGIN
 END
 $$;
 `,
+  // Vehicle page "Show / hide sections" tab (which screens each block shows on).
+  `
+DO $$
+BEGIN
+  PERFORM pg_advisory_xact_lock(hashtext('innoson:home_page_schema'));
+  IF to_regclass('"payload"."models"') IS NOT NULL
+    AND to_regclass('"payload"."_models_v"') IS NOT NULL
+    AND NOT EXISTS (
+      SELECT 1 FROM information_schema.columns
+      WHERE table_schema = 'payload' AND table_name = '_models_v' AND column_name = 'version_page_show_order'
+    ) THEN
+      IF to_regtype('"payload"."enum_models_page_show_colours"') IS NULL THEN
+        CREATE TYPE "payload"."enum_models_page_show_colours" AS ENUM('all', 'desktop', 'mobile', 'hidden');
+      END IF;
+      IF to_regtype('"payload"."enum__models_v_version_page_show_colours"') IS NULL THEN
+        CREATE TYPE "payload"."enum__models_v_version_page_show_colours" AS ENUM('all', 'desktop', 'mobile', 'hidden');
+      END IF;
+      ALTER TABLE "payload"."models" ADD COLUMN IF NOT EXISTS "page_show_colours" "payload"."enum_models_page_show_colours" DEFAULT 'all';
+      ALTER TABLE "payload"."_models_v" ADD COLUMN IF NOT EXISTS "version_page_show_colours" "payload"."enum__models_v_version_page_show_colours" DEFAULT 'all';
+      IF to_regtype('"payload"."enum_models_page_show_overview"') IS NULL THEN
+        CREATE TYPE "payload"."enum_models_page_show_overview" AS ENUM('all', 'desktop', 'mobile', 'hidden');
+      END IF;
+      IF to_regtype('"payload"."enum__models_v_version_page_show_overview"') IS NULL THEN
+        CREATE TYPE "payload"."enum__models_v_version_page_show_overview" AS ENUM('all', 'desktop', 'mobile', 'hidden');
+      END IF;
+      ALTER TABLE "payload"."models" ADD COLUMN IF NOT EXISTS "page_show_overview" "payload"."enum_models_page_show_overview" DEFAULT 'all';
+      ALTER TABLE "payload"."_models_v" ADD COLUMN IF NOT EXISTS "version_page_show_overview" "payload"."enum__models_v_version_page_show_overview" DEFAULT 'all';
+      IF to_regtype('"payload"."enum_models_page_show_design"') IS NULL THEN
+        CREATE TYPE "payload"."enum_models_page_show_design" AS ENUM('all', 'desktop', 'mobile', 'hidden');
+      END IF;
+      IF to_regtype('"payload"."enum__models_v_version_page_show_design"') IS NULL THEN
+        CREATE TYPE "payload"."enum__models_v_version_page_show_design" AS ENUM('all', 'desktop', 'mobile', 'hidden');
+      END IF;
+      ALTER TABLE "payload"."models" ADD COLUMN IF NOT EXISTS "page_show_design" "payload"."enum_models_page_show_design" DEFAULT 'all';
+      ALTER TABLE "payload"."_models_v" ADD COLUMN IF NOT EXISTS "version_page_show_design" "payload"."enum__models_v_version_page_show_design" DEFAULT 'all';
+      IF to_regtype('"payload"."enum_models_page_show_specs"') IS NULL THEN
+        CREATE TYPE "payload"."enum_models_page_show_specs" AS ENUM('all', 'desktop', 'mobile', 'hidden');
+      END IF;
+      IF to_regtype('"payload"."enum__models_v_version_page_show_specs"') IS NULL THEN
+        CREATE TYPE "payload"."enum__models_v_version_page_show_specs" AS ENUM('all', 'desktop', 'mobile', 'hidden');
+      END IF;
+      ALTER TABLE "payload"."models" ADD COLUMN IF NOT EXISTS "page_show_specs" "payload"."enum_models_page_show_specs" DEFAULT 'all';
+      ALTER TABLE "payload"."_models_v" ADD COLUMN IF NOT EXISTS "version_page_show_specs" "payload"."enum__models_v_version_page_show_specs" DEFAULT 'all';
+      IF to_regtype('"payload"."enum_models_page_show_technology_tab"') IS NULL THEN
+        CREATE TYPE "payload"."enum_models_page_show_technology_tab" AS ENUM('all', 'desktop', 'mobile', 'hidden');
+      END IF;
+      IF to_regtype('"payload"."enum__models_v_version_page_show_technology_tab"') IS NULL THEN
+        CREATE TYPE "payload"."enum__models_v_version_page_show_technology_tab" AS ENUM('all', 'desktop', 'mobile', 'hidden');
+      END IF;
+      ALTER TABLE "payload"."models" ADD COLUMN IF NOT EXISTS "page_show_technology_tab" "payload"."enum_models_page_show_technology_tab" DEFAULT 'all';
+      ALTER TABLE "payload"."_models_v" ADD COLUMN IF NOT EXISTS "version_page_show_technology_tab" "payload"."enum__models_v_version_page_show_technology_tab" DEFAULT 'all';
+      IF to_regtype('"payload"."enum_models_page_show_stats_bar"') IS NULL THEN
+        CREATE TYPE "payload"."enum_models_page_show_stats_bar" AS ENUM('all', 'desktop', 'mobile', 'hidden');
+      END IF;
+      IF to_regtype('"payload"."enum__models_v_version_page_show_stats_bar"') IS NULL THEN
+        CREATE TYPE "payload"."enum__models_v_version_page_show_stats_bar" AS ENUM('all', 'desktop', 'mobile', 'hidden');
+      END IF;
+      ALTER TABLE "payload"."models" ADD COLUMN IF NOT EXISTS "page_show_stats_bar" "payload"."enum_models_page_show_stats_bar" DEFAULT 'all';
+      ALTER TABLE "payload"."_models_v" ADD COLUMN IF NOT EXISTS "version_page_show_stats_bar" "payload"."enum__models_v_version_page_show_stats_bar" DEFAULT 'all';
+      IF to_regtype('"payload"."enum_models_page_show_exterior"') IS NULL THEN
+        CREATE TYPE "payload"."enum_models_page_show_exterior" AS ENUM('all', 'desktop', 'mobile', 'hidden');
+      END IF;
+      IF to_regtype('"payload"."enum__models_v_version_page_show_exterior"') IS NULL THEN
+        CREATE TYPE "payload"."enum__models_v_version_page_show_exterior" AS ENUM('all', 'desktop', 'mobile', 'hidden');
+      END IF;
+      ALTER TABLE "payload"."models" ADD COLUMN IF NOT EXISTS "page_show_exterior" "payload"."enum_models_page_show_exterior" DEFAULT 'all';
+      ALTER TABLE "payload"."_models_v" ADD COLUMN IF NOT EXISTS "version_page_show_exterior" "payload"."enum__models_v_version_page_show_exterior" DEFAULT 'all';
+      IF to_regtype('"payload"."enum_models_page_show_interior"') IS NULL THEN
+        CREATE TYPE "payload"."enum_models_page_show_interior" AS ENUM('all', 'desktop', 'mobile', 'hidden');
+      END IF;
+      IF to_regtype('"payload"."enum__models_v_version_page_show_interior"') IS NULL THEN
+        CREATE TYPE "payload"."enum__models_v_version_page_show_interior" AS ENUM('all', 'desktop', 'mobile', 'hidden');
+      END IF;
+      ALTER TABLE "payload"."models" ADD COLUMN IF NOT EXISTS "page_show_interior" "payload"."enum_models_page_show_interior" DEFAULT 'all';
+      ALTER TABLE "payload"."_models_v" ADD COLUMN IF NOT EXISTS "version_page_show_interior" "payload"."enum__models_v_version_page_show_interior" DEFAULT 'all';
+      IF to_regtype('"payload"."enum_models_page_show_video"') IS NULL THEN
+        CREATE TYPE "payload"."enum_models_page_show_video" AS ENUM('all', 'desktop', 'mobile', 'hidden');
+      END IF;
+      IF to_regtype('"payload"."enum__models_v_version_page_show_video"') IS NULL THEN
+        CREATE TYPE "payload"."enum__models_v_version_page_show_video" AS ENUM('all', 'desktop', 'mobile', 'hidden');
+      END IF;
+      ALTER TABLE "payload"."models" ADD COLUMN IF NOT EXISTS "page_show_video" "payload"."enum_models_page_show_video" DEFAULT 'all';
+      ALTER TABLE "payload"."_models_v" ADD COLUMN IF NOT EXISTS "version_page_show_video" "payload"."enum__models_v_version_page_show_video" DEFAULT 'all';
+      IF to_regtype('"payload"."enum_models_page_show_technology"') IS NULL THEN
+        CREATE TYPE "payload"."enum_models_page_show_technology" AS ENUM('all', 'desktop', 'mobile', 'hidden');
+      END IF;
+      IF to_regtype('"payload"."enum__models_v_version_page_show_technology"') IS NULL THEN
+        CREATE TYPE "payload"."enum__models_v_version_page_show_technology" AS ENUM('all', 'desktop', 'mobile', 'hidden');
+      END IF;
+      ALTER TABLE "payload"."models" ADD COLUMN IF NOT EXISTS "page_show_technology" "payload"."enum_models_page_show_technology" DEFAULT 'all';
+      ALTER TABLE "payload"."_models_v" ADD COLUMN IF NOT EXISTS "version_page_show_technology" "payload"."enum__models_v_version_page_show_technology" DEFAULT 'all';
+      IF to_regtype('"payload"."enum_models_page_show_order"') IS NULL THEN
+        CREATE TYPE "payload"."enum_models_page_show_order" AS ENUM('all', 'desktop', 'mobile', 'hidden');
+      END IF;
+      IF to_regtype('"payload"."enum__models_v_version_page_show_order"') IS NULL THEN
+        CREATE TYPE "payload"."enum__models_v_version_page_show_order" AS ENUM('all', 'desktop', 'mobile', 'hidden');
+      END IF;
+      ALTER TABLE "payload"."models" ADD COLUMN IF NOT EXISTS "page_show_order" "payload"."enum_models_page_show_order" DEFAULT 'all';
+      ALTER TABLE "payload"."_models_v" ADD COLUMN IF NOT EXISTS "version_page_show_order" "payload"."enum__models_v_version_page_show_order" DEFAULT 'all';
+  END IF;
+END
+$$;
+`,
 ]
 
 export async function ensureHomePageSchema(payload: Payload): Promise<void> {

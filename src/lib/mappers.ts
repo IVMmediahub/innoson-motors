@@ -21,6 +21,7 @@ import {
   labelFieldName,
   type VehicleLabelKey,
 } from './vehicle-page-labels'
+import { VEHICLE_BLOCKS, visibilityFieldName, type VehicleBlockKey } from './vehicle-page-visibility'
 
 export function toMediaDTO(doc: unknown): MediaDTO | null {
   if (!doc || typeof doc !== 'object') return null
@@ -129,7 +130,17 @@ export function toModelPageDTO(value: unknown): ModelPageDTO {
     ctaHeading: pageText(p.ctaHeading),
     ctaBody: pageText(p.ctaBody),
     labels: pageLabels(p),
+    visibility: pageVisibility(p),
   }
+}
+
+function pageVisibility(p: Record<string, unknown>): Partial<Record<VehicleBlockKey, string>> {
+  const out: Partial<Record<VehicleBlockKey, string>> = {}
+  for (const { key } of VEHICLE_BLOCKS) {
+    const value = p[visibilityFieldName(key)]
+    if (typeof value === 'string' && value) out[key] = value
+  }
+  return out
 }
 
 function pageLabels(p: Record<string, unknown>): Partial<Record<VehicleLabelKey, string>> {
