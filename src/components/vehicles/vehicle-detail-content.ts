@@ -1,5 +1,6 @@
 import type { ModelDetailDTO } from "@/types/dto";
 import { resolveVehicleLabels, type VehicleLabels } from "@/lib/vehicle-page-labels";
+import { resolveVehicleVisibility, type VehicleVisibility } from "@/lib/vehicle-page-visibility";
 
 export type DetailStat = { value: string; label: string };
 export type DetailFeature = { title: string; body: string };
@@ -49,6 +50,8 @@ export type VehicleDetailContent = {
   brochureUrl: string | null;
   /** Section names, headings and button text (admin overrides filled with defaults). */
   labels: VehicleLabels;
+  /** Which screens each block shows on. */
+  visibility: VehicleVisibility;
 };
 
 /** Figma "Vehicle Detail (IVM Caris)" copy, used verbatim for the Caris. */
@@ -524,6 +527,7 @@ export function buildVehicleDetail(model: ModelDetailDTO): VehicleDetailContent 
     },
     brochureUrl: pdfUrl(model.brochure?.url),
     labels: resolveVehicleLabels(model.page?.labels),
+    visibility: resolveVehicleVisibility(model.page?.visibility),
   };
 }
 

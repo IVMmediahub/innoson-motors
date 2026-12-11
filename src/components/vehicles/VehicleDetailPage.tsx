@@ -14,6 +14,12 @@ import {
   type VehicleDetailContent,
 } from "./vehicle-detail-content";
 
+import {
+  BLOCK_CLASS,
+  FLEX_CLASS,
+  type Visibility,
+} from "@/lib/vehicle-page-visibility";
+
 const SECTIONS = [
   { id: "colours", labelKey: "navColours" },
   { id: "overview", labelKey: "navOverview" },
@@ -69,7 +75,11 @@ export default function VehicleDetailPage({ model }: { model: ModelDetailDTO }) 
         let current: SectionId = SECTIONS[0].id;
         for (const section of SECTIONS) {
           const element = document.getElementById(section.id);
-          if (element && element.getBoundingClientRect().top <= threshold) {
+          if (
+            element &&
+            element.getClientRects().length > 0 &&
+            element.getBoundingClientRect().top <= threshold
+          ) {
             current = section.id;
           }
         }
@@ -207,13 +217,15 @@ export default function VehicleDetailPage({ model }: { model: ModelDetailDTO }) 
             >
               {SECTIONS.map((section) => {
                 const isActive = activeSection === section.id;
+                const visibility = content.visibility[section.id];
+                if (visibility === "hidden") return null;
                 return (
                   <button
                     key={section.id}
                     type="button"
                     onClick={() => goToSection(section.id)}
                     aria-current={isActive ? "true" : undefined}
-                    className={`relative flex h-full shrink-0 items-center whitespace-nowrap text-[14px] font-semibold leading-[1.4] transition-colors ${
+                    className={`relative ${FLEX_CLASS[visibility]} h-full shrink-0 items-center whitespace-nowrap text-[14px] font-semibold leading-[1.4] transition-colors ${
                       isActive ? "text-ivm-n900" : "text-ivm-n600 hover:text-ivm-n900"
                     }`}
                   >
@@ -242,6 +254,7 @@ export default function VehicleDetailPage({ model }: { model: ModelDetailDTO }) 
         </div>
 
         {/* ----------------------------------------------------------- Colours */}
+        <Block show={content.visibility.colours}>
         <section
           id="colours"
           className="mx-auto flex w-full max-w-[1440px] scroll-mt-[116px] flex-col gap-4 px-4 pt-16 lg:flex-row lg:items-center lg:gap-20 lg:px-8 lg:pt-28"
@@ -306,8 +319,10 @@ export default function VehicleDetailPage({ model }: { model: ModelDetailDTO }) 
             </p>
           </div>
         </section>
+        </Block>
 
         {/* ---------------------------------------------------------- Overview */}
+        <Block show={content.visibility.overview}>
         <section
           id="overview"
           className="mx-auto flex w-full max-w-[1440px] scroll-mt-[116px] flex-col items-start gap-4 px-4 pt-16 lg:px-8 lg:pt-24"
@@ -324,11 +339,16 @@ export default function VehicleDetailPage({ model }: { model: ModelDetailDTO }) 
             ))}
           </div>
         </section>
+        </Block>
 
         {/* --------------------------------------------------------- Accordions */}
+        {(["design", "specs", "technologyTab"] as const).some(
+          (key) => content.visibility[key] !== "hidden",
+        ) && (
         <section className="mx-auto w-full max-w-[1440px] px-4 pb-12 pt-10 lg:px-8 lg:pb-16 lg:pt-14">
           <div className="divide-y divide-ivm-n100">
             <AccordionItem
+              show={content.visibility.design}
               title={content.labels.designTitle}
               open={openAccordion === "design"}
               onToggle={() =>
@@ -339,6 +359,7 @@ export default function VehicleDetailPage({ model }: { model: ModelDetailDTO }) 
             </AccordionItem>
 
             <AccordionItem
+              show={content.visibility.specs}
               title={content.labels.specsTitle}
               open={openAccordion === "specs"}
               onToggle={() => setOpenAccordion(openAccordion === "specs" ? null : "specs")}
@@ -347,6 +368,7 @@ export default function VehicleDetailPage({ model }: { model: ModelDetailDTO }) 
             </AccordionItem>
 
             <AccordionItem
+              show={content.visibility.technologyTab}
               title={content.labels.technologyTitle}
               open={openAccordion === "technology"}
               onToggle={() =>
@@ -357,8 +379,10 @@ export default function VehicleDetailPage({ model }: { model: ModelDetailDTO }) 
             </AccordionItem>
           </div>
         </section>
+        )}
 
         {/* ---------------------------------------------------------- Stats bar */}
+        <Block show={content.visibility.statsBar}>
         <section className="bg-ivm-n50">
           <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-5 px-4 py-7 lg:flex-row lg:items-center lg:justify-between lg:gap-8 lg:px-12 lg:py-8">
             <div className="flex items-start gap-6 lg:gap-14">
@@ -375,14 +399,20 @@ export default function VehicleDetailPage({ model }: { model: ModelDetailDTO }) 
             <BrochureButton content={content} />
           </div>
         </section>
+        </Block>
 
         {/* ---------------------------------------------------------- Exterior */}
-        <GallerySection id="exterior" gallery={content.exterior} />
+        <Block show={content.visibility.exterior}>
+          <GallerySection id="exterior" gallery={content.exterior} />
+        </Block>
 
         {/* ---------------------------------------------------------- Interior */}
-        <GallerySection id="interior" gallery={content.interior} />
+        <Block show={content.visibility.interior}>
+          <GallerySection id="interior" gallery={content.interior} />
+        </Block>
 
         {/* ------------------------------------------------------------- Video */}
+        <Block show={content.visibility.video}>
         <section
           id="video"
           className="mx-auto w-full max-w-[1440px] scroll-mt-[116px] px-4 pt-16 lg:px-8 lg:pt-28"
@@ -394,8 +424,10 @@ export default function VehicleDetailPage({ model }: { model: ModelDetailDTO }) 
             heading={content.video.heading}
           />
         </section>
+        </Block>
 
         {/* -------------------------------------------------------- Technology */}
+        <Block show={content.visibility.technology}>
         <section
           id="technology"
           className="mx-auto flex w-full max-w-[1440px] scroll-mt-[116px] flex-col gap-4 px-4 pt-16 lg:flex-row lg:items-center lg:gap-20 lg:px-8 lg:pt-28"
@@ -422,8 +454,10 @@ export default function VehicleDetailPage({ model }: { model: ModelDetailDTO }) 
             </p>
           </div>
         </section>
+        </Block>
 
         {/* --------------------------------------------------------- Final CTA */}
+        <Block show={content.visibility.order}>
         <section id="order" className="mx-auto w-full max-w-[1440px] px-4 py-16 lg:px-8 lg:py-28">
           <div className="flex w-full flex-col items-center gap-3 rounded-xl bg-ivm-n50 px-6 py-12 text-center lg:gap-4 lg:px-0 lg:py-20">
             <h2 className="text-[24px] font-semibold leading-[1.2] text-ivm-n900 lg:text-[48px]">
@@ -450,6 +484,7 @@ export default function VehicleDetailPage({ model }: { model: ModelDetailDTO }) 
             </div>
           </div>
         </section>
+        </Block>
       </div>
 
       <GetQuoteModal
@@ -469,19 +504,29 @@ export default function VehicleDetailPage({ model }: { model: ModelDetailDTO }) 
 /*                               Section pieces                               */
 /* -------------------------------------------------------------------------- */
 
+/** Shows its children on the screens chosen in the admin ("Show / hide sections"). */
+function Block({ show, children }: { show: Visibility; children: React.ReactNode }) {
+  if (show === "hidden") return null;
+  if (show === "all") return <>{children}</>;
+  return <div className={BLOCK_CLASS[show]}>{children}</div>;
+}
+
 function AccordionItem({
+  show = "all",
   title,
   open,
   onToggle,
   children,
 }: {
+  show?: Visibility;
   title: string;
   open: boolean;
   onToggle: () => void;
   children: React.ReactNode;
 }) {
+  if (show === "hidden") return null;
   return (
-    <div>
+    <div className={BLOCK_CLASS[show] || undefined}>
       <button
         type="button"
         onClick={onToggle}
