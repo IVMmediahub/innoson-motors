@@ -4,6 +4,7 @@ import {
   VEHICLE_LABEL_DEFAULTS,
   labelFieldName,
 } from '../lib/vehicle-page-labels'
+import { VEHICLE_BLOCKS, VISIBILITY_OPTIONS, visibilityFieldName } from '../lib/vehicle-page-visibility'
 
 /**
  * "Vehicle page" fields on Models: every picture and piece of text on a vehicle's page.
@@ -244,6 +245,21 @@ export const modelPageFields: Field = {
                   admin: { placeholder: VEHICLE_LABEL_DEFAULTS[key] },
                 }),
               ),
+            }),
+          ),
+        },
+        {
+          label: 'Show / hide sections',
+          description:
+            'Choose which screens each part of this vehicle’s page appears on. Desktop means screens 1024px wide or more (laptops and desktops); Mobile & tablet means anything narrower. Hiding a section also hides its link in the section bar.',
+          fields: VEHICLE_BLOCKS.map(
+            ({ key, label }): Field => ({
+              name: visibilityFieldName(key),
+              label,
+              type: 'select',
+              defaultValue: 'all',
+              options: VISIBILITY_OPTIONS.map((o) => ({ label: o.label, value: o.value })),
+              admin: { isClearable: false, width: '50%' },
             }),
           ),
         },

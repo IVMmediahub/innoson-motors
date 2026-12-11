@@ -1,4 +1,5 @@
 import type { VehicleLabelKey } from '@/lib/vehicle-page-labels'
+import type { VehicleBlockKey } from '@/lib/vehicle-page-visibility'
 
 export interface MediaDTO {
   id: string
@@ -100,6 +101,8 @@ export interface ModelPageDTO {
   ctaBody: string | null
   /** Per-vehicle overrides of fixed page text; empty keys use the defaults. */
   labels: Partial<Record<VehicleLabelKey, string>>
+  /** Which screens each page block shows on ('all' | 'desktop' | 'mobile' | 'hidden'). */
+  visibility: Partial<Record<VehicleBlockKey, string>>
 }
 
 export interface ModelDetailDTO extends ModelListItemDTO {
